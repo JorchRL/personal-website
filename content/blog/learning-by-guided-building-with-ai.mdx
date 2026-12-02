@@ -1,8 +1,7 @@
 ---
 title: Building it by hand, with AI writing the tutorials
-description: How I'm learning C++ and Godot by building real projects by hand from step-by-step briefs an AI writes for me, and what my learning logs show so far.
-date: 2026-11-21
-draft: true
+description: How I'm learning C++ and Godot by building real projects by hand from step-by-step briefs an AI writes for me.
+date: 2026-12-02
 tags:
   - learning
   - AI
@@ -10,17 +9,18 @@ tags:
   - Godot
 ---
 
-*First draft written with AI from Jorge's notes, for him to rewrite.*
 
-I have two ways of failing at learning something new in code.
+There are two ways you can screw up when learning something technical, especially code-related, in the age of AI.
 
-The first is doing it alone. It's slow, and I find it hard to stay with. TODO(jorge): one concrete example of a project that stalled this way.
+The first is doing it alone no AI . It's slow, and I find it hard to stay with. Honestly the temptation to just vibecode it is way too great. And (let's be honest here) AI probably can do a better job on most stuff...
 
-The second is letting the AI write everything. That one is fast, and the thing even works. But I don't get any better at the skill I wanted, and I lose my grip on the code.
+The second is letting the AI write everything. That one is fast, and the thing even works. But you won't get any better at the skill you wanted. Brainrot they call it. 
 
-So I've been trying something in between. Agents do the fast, messy exploring. I build the real project by hand, from briefs that read like a good tutorial. And the help is supposed to fade as I get better.
+So I've been trying something in between. Agents do the fast, messy exploring. I let them prototype and discuss the design and features in real-time with me. 
 
-I'm practising it on two projects: Plain Engine, a game engine I'm writing by hand in C++, loosely following Handmade Hero, and The Lone Wander, a small 3D Zelda-like in Godot. The way I run it now dates from the end of October 2026. TODO(jorge): why you started, in a sentence or two.
+Once we reach a working prototype, I build the real project by hand, from briefs created after-the-fact that read like a good tutorial.
+
+I'm practising it on two projects: Plain Engine, a game engine I'm writing by hand in C++, loosely following Handmade Hero, and The Lone Wander, a small 3D Zelda-like in Godot. 
 
 ## The loop
 
@@ -32,76 +32,44 @@ Every piece of work goes around the same loop.
 
 First we talk about what it is, what I type by hand and what agents can write. Nothing gets built before that's settled.
 
-If an idea is uncertain, agents build a quick prototype in a side folder, so it can be tried before anyone types it properly. Plain Engine skips this step. Its milestones follow Handmade Hero instead. The Lone Wander's briefs are checked against an answer key the AI builds first.
+If an idea is uncertain, agents build a quick prototype in a side folder, so it can be tried before anyone types it properly. Then the settled design becomes a brief. 
 
-Then the settled design becomes a brief. One file, step by step: the problem, the decision, the step in words, and the exact code to type. Each brief is built once in a scratch copy first, so the bugs I hit are mine and not the tutorial's.
+Then I build it. By hand. I type every line, run it after every step, and ask when I'm stuck. Then a review, I write down issues and doubts that arise along the way.. then discuss with Claude.
 
-Then I build it. By hand. I type every line, run it after every step, and ask when I'm stuck.
+## What changed for me
 
-Then a review, and it's deliberately narrow: only bugs that change behaviour. No style notes. What arrived right and what needed a hint goes into a learning log, with dates. That log decides what the next brief looks like.
+I struggled a lot with "tutorial hell", and often didn't really understand anything. I think there is a similar risk here though the main difference is that I can stop and ask questions at any moment.
 
-Here's one real step. In Plain Engine the engine and the game have to agree on the signature of `game_update`. In the old code they didn't, and the program crashed with exit code 139. The fix, borrowed from Handmade Hero, is a macro that writes the signature down once, so the two sides can't drift apart.
+For example the 3D vector math for a game I'm building, I stopped and asked Claude to build some interactive widgets, so I could grasp how the vector math plays out.
 
-I typed it, the structure was right, and I still missed the semicolon after `GAME_UPDATE(game_update)`. The log files it with the other slips of that day as "structural, not conceptual".
+On my job, where the AI wrote everything, I was just overwhelmed at the sheer amount of stuff, both mine and from the rest of my team. And I had the responsibility of actually reviewing everything as the tech lead... it took a huge chunk of my time just to be able to keep up.
 
-The more useful catch was about the brief, not about me. At step M1.2 the brief gave me the steps in plain words only, and I got stuck on the C++ syntax. I passed the macro the whole parameter list instead of just the name. So the briefs changed the same day: every step now gives the words first and then the exact code to type.
+Not to talk about debugging when things go wrong... It's always faster to debug the old-fashioned way the code you write yourself. You lose that with AI.
 
-## The scaffold comes down
+Honestly, sometimes I'm excited, because there is such a thing as the "AI flow". But most of the time, especially when it's my turn to do the cognitive effort, I just stall.
 
-The idea has a name I didn't invent: scaffolding in the zone of proximal development, from Vygotsky, and from Wood, Bruner and Ross in 1976. Each step should sit just past what I could do alone, with support where I'm new and less where I'm not. And the support is meant to come down.
 
-Plain Engine's log has three levels for that.
+## How much is "too much"
 
-<Demo caption="The same step at the three levels. The bars are what the brief gives me; dashed ones are gone.">
-  <ScaffoldComesDown />
-</Demo>
+Not everything is worth typing by hand. I'm absolutely not spending half an hour making React components anymore!
 
-At guided, the brief gives me the goal, the contract, each step in words and the code to type. At challenge, I get the goal, the contract and the check, plus a few hints, and the steps are mine to work out. At contracts, we design together, the AI implements, and I review.
+Yet stuff like core logic, the seams of the architecture, and anything new that everything else leans on are the kind of things you should code yourself; or at least make sure you design and understand them because those are the parts that will break later.
 
-To be honest about it: I'm at the first one. Plain Engine has been at guided since its first milestone, and its list of constructs that have faded to words only says "none yet".
+Bulk and repetition go to agents: styles for dozens of components, data tables, boilerplate, tooling, generated assets.
 
-The Lone Wander got a bit further. Its map screen was built at the challenge level, and one construct (reading an input action in `_unhandled_input`) is now words only. Its log also records me saying, on 5 November, that I can "almost know by hand" when to use `1.0 - exp(-rate * delta)`.
-
-## The dial
-
-Not everything is worth typing by hand. Core logic, the seams of the architecture, and anything new that everything else leans on, I type, because those are the parts I'll debug later. Bulk and repetition go to agents: styles for dozens of components, data tables, boilerplate, tooling, generated assets. The Lone Wander's 3D models, for example, come out of an exporter, and those files belong to the agents.
-
-So each brief has a dial.
-
+So each brief has a "dial" to allow me to tune how much I can just let the agent do for me.
+ 
 <Demo caption="Who types and who reviews at each setting.">
   <TheDial />
 </Demo>
 
-By hand is the default. "Build this one for me" means an agent builds that brief in my project and then walks me through the code with the brief open. A whole project can also switch to `implement: agent`, where agents implement and I stay in the loop through the discussion and a walkthrough of each pass. TODO(jorge): a third setting, go deep, is named in my notes but not described; say what it means or cut it.
+By hand is the default. "Build this one for me" means an agent builds that brief in my project and then walks me through the code with the brief open.
 
-Both of my projects are by hand.
-
-## What the logs show so far
-
-The logs are written after every review, with dates, and they're meant to be honest. Here's what they say.
-
-In Plain Engine, the first two milestones were both done on 31 October: memory the engine owns, a hot reload that keeps the game's state and survives a broken build, a raylib window, and a gradient drawn into a buffer the engine owns. The bugs that day were placement, not concept. A missing semicolon. A loop step one brace too deep. Draw calls after `EndDrawing`. A deleted brace. The third milestone, input, is written and waiting for me.
-
-The Lone Wander's log has more slips, and some repeats. Untyped variables kept showing up, four of them by 30 October. Twice I called a part done without checking each rule of the brief. The second time, it was because the half I could see worked. On the other hand, the journal milestone arrived with no bugs at all.
-
-## What changed for me
-
-This is the part only I can answer.
-
-TODO(jorge): compared with coding alone, what changed for you?
-
-TODO(jorge): compared with letting the AI write everything, what changed for you?
-
-TODO(jorge): how it feels to sit down to work now, in a sentence or two.
 
 ## Where it falls short
 
-It's young. The way I run it now only dates from the end of October.
+As LLMs tend to be verbose and too specific (because perhaps the coding harnesses are too "safe" by default) they tend to plaster you with walls of text.. full of useless details that you both don't know nor care about.. That in turn makes you less likely to actually read the stuff. On my current game project, the briefs got so heavy that I stopped at one brief for five days while agents produced work around me.
 
-Steps in words only stall me. It happened in both projects, so now a step gets words only for a shape I've already typed before.
+So that's how I'm working at the moment: leveraging AI's full power while keeping my skills sharp for whatever the job at hand needs.
 
-Too much brief is just as bad. In The Lone Wander the tutorial briefs got so heavy that I stopped at one brief (T3) for five days while agents produced work around me. On 14 November the briefs changed to something lighter: written like pull requests, with no numbered micro-steps and no quizzes.
-
-Letting an agent build each brief for me to merge didn't work either. I tried it on T3 too, and ended up reviewing code I hadn't made.
-
-And I haven't yet gone all the way down the scaffold on any one skill. That's the promise of the method, and so far it's a promise.
+I'm looking for a job, by the way. Here's [what I can do for you](/work-with-me) and [my CV](/cv).

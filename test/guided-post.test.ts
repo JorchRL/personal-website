@@ -53,37 +53,34 @@ const figures = [
 ];
 
 describe("the post", () => {
-  it("compiles, with its three diagrams, and no script", async () => {
+  it("compiles, with its two diagrams, and no script", async () => {
     const post = getPagePost(SLUG)!;
-    expect(post.draft).toBe(true);
+    expect(post.draft).toBe(false);
     const Content = await compileMdx(post);
     const html = renderToStaticMarkup(createElement(Content, { components: componentsFor(SLUG) }));
     expect(html).not.toContain("<script");
-    for (const mark of ["Fig. 1", "Fig. 2", "Fig. 3"]) expect(html).toContain(mark);
+    for (const mark of ["Fig. 1", "Fig. 2"]) expect(html).toContain(mark);
+    expect(html).not.toContain("Fig. 3");
     expect(html).toContain('class="gb gb-loop" data-stage="all"');
-    expect(html).toContain('class="gb gb-fade" data-level="all"');
+    // Jorge cut the "scaffold comes down" section on 2026-12-02; its diagram stays in the code, unused.
+    expect(html).not.toContain("gb-fade");
     expect(html).toContain('class="gb gb-dialfig" data-setting="all"');
   });
 
-  it("opens with the line that marks it as an AI first draft", () => {
-    const body = getPagePost(SLUG)!.body.trim();
-    expect(body.split("\n")[0]).toBe(`*${AI_DRAFT_LINE}*`);
-  });
-
-  it("is a first draft of prose, with the gaps only Jorge can fill marked as TODOs", () => {
+  it("is Jorge's rewrite: no AI first-draft line, no TODO left, no em-dash flourishes", () => {
     const body = getPagePost(SLUG)!.body;
+    expect(body).not.toContain(AI_DRAFT_LINE);
+    expect(body).not.toContain("TODO(jorge)");
+    expect(body).not.toMatch(/ — /);
     const words = body.replace(/<[^>]+>/g, "").split(/\s+/).filter(Boolean).length;
-    expect(words).toBeGreaterThan(900);
-    expect(words).toBeLessThan(1500);
-    expect(body).toContain("TODO(jorge): compared with coding alone");
-    expect(body).not.toMatch(/ — /); // no em-dash flourishes in the prose
+    expect(words).toBeGreaterThan(300);
   });
 
   it("has a twin with no JSX, every diagram as plain text, and no TODO", () => {
     const md = postMarkdown(getPagePost(SLUG)!);
     expect(md).not.toMatch(/<[A-Z][A-Za-z]*[\s/>]/);
     expect(md).not.toContain("TODO(jorge)");
-    for (const f of figures) expect(md).toContain(f.plain());
+    for (const f of figures.filter((f) => f.name !== "ScaffoldComesDown")) expect(md).toContain(f.plain());
   });
 
   it("labels every example as simplified", () => {

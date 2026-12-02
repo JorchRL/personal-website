@@ -6,7 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { site } from "@content/site";
 import { getAllPosts, getPagePost, type Post } from "@/content/posts";
 import { TodoText } from "@/content/TodoText";
@@ -80,7 +80,7 @@ export function PostArticle({ slug, children }: { slug: string; children: ReactN
         titleClass={length > 60 ? "long" : length < 16 ? "short" : ""}
         fit={post.title}
       >
-        <dl className="facts">
+        <dl className="facts" style={{ "--facts": 5 } as CSSProperties}>
           <div>
             <dt>Written by</dt>
             <dd>
@@ -105,6 +105,15 @@ export function PostArticle({ slug, children }: { slug: string; children: ReactN
               <a href={`/blog/${post.slug}.md`} type="text/markdown">
                 Markdown
               </a>
+            </dd>
+          </div>
+          {/* The one ask above the post: a reader who leaves after the first screen still sees it. */}
+          <div className="wide">
+            <dt>Status</dt>
+            <dd>
+              <Link href="/work-with-me" prefetch={false} data-track="post_head_hire">
+                {site.open} <span aria-hidden="true">→</span>
+              </Link>
             </dd>
           </div>
         </dl>

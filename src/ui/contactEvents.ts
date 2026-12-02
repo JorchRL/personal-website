@@ -12,6 +12,7 @@ export const CONTACT_EVENTS = [
   "outbound_github",
   "door_hiring",
   "door_contract",
+  "post_head_hire",
 ] as const;
 
 export type ContactEvent = (typeof CONTACT_EVENTS)[number];

@@ -1,7 +1,8 @@
 // Drafts (`draft: true`): rendered at their URL where drafts are built (dev, a
 // local build, a preview), with a Draft mark and noindex; never in a listing or
 // machine form; not built on a production deploy; STRICT_DRAFTS=1 fails the gate.
-// Uses the real draft in content/blog/ and the fixtures in test/fixtures/drafts/.
+// Uses the fixtures in test/fixtures/drafts/ and, while content/blog/ holds a
+// draft, that draft (the suites that need one are skipped when it holds none).
 
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -21,7 +22,10 @@ import { PostArticle, postMetadata } from "@/ui/PostArticle";
 import { showcase } from "@content/showcase";
 import { resolveShowcase } from "@/widgets/showcase/items";
 
-const DRAFT = "learning-by-guided-building-with-ai";
+// The first draft in content/blog/, if any. The guided-building post was the
+// draft here until it was published on 2026-12-02.
+const DRAFT = getPagePosts().find((p) => p.draft)?.slug ?? "";
+const PUBLISHED = "learning-by-guided-building-with-ai";
 const fixtures = path.join(process.cwd(), "test/fixtures/drafts");
 
 afterEach(() => {
@@ -50,7 +54,20 @@ describe("the draft flag", () => {
   });
 });
 
-describe("a draft where drafts are built", () => {
+describe("a post once its draft line is gone", () => {
+  it("is listed, indexed and in the machine forms", () => {
+    expect(getPost(PUBLISHED)?.draft).toBe(false);
+    expect(buildRss(getAllPosts())).toContain(PUBLISHED);
+    expect(JSON.stringify(sitemap())).toContain(PUBLISHED);
+    expect(postMetadata(PUBLISHED).robots).toBeUndefined();
+    const html = renderToStaticMarkup(PostArticle({ slug: PUBLISHED, children: null }));
+    expect(html).not.toContain("draft-mark");
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(getPagePost(PUBLISHED)).toBeDefined();
+  });
+});
+
+describe.skipIf(!DRAFT)("a draft where drafts are built", () => {
   it("gets a page, a twin and an Open Graph image", () => {
     expect(getPagePost(DRAFT)?.draft).toBe(true);
     expect(mdxParams()).toContainEqual({ slug: DRAFT });
@@ -110,15 +127,9 @@ describe("a first draft written with AI", () => {
     expect(pages).toEqual(["published"]);
     expect(mdxPostSlugs(path.join(fixtures, "content/blog"))).toEqual([]);
   });
-
-  it("the real post carries the line, so it cannot ship as it is", () => {
-    expect(getPagePost(DRAFT)!.body).toContain(AI_DRAFT_LINE);
-    vi.stubEnv("VERCEL_ENV", "production");
-    expect(getPagePost(DRAFT)).toBeUndefined();
-  });
 });
 
-describe("a draft on a production deploy", () => {
+describe.skipIf(!DRAFT)("a draft on a production deploy", () => {
   it("is not built at all", () => {
     vi.stubEnv("VERCEL_ENV", "production");
     expect(getPagePost(DRAFT)).toBeUndefined();
