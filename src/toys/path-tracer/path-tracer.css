@@ -1,0 +1,276 @@
+/* The path tracer's live look (the bench's columns and the instruments'
+   cells are face.css, shared with the face): the view's background and
+   overlays, the convergence hairline, the instruments' rules and the
+   lettered panel's sliders, colours and focus. Imported by Live.tsx, so it
+   loads with the live part on this page only. Every rule is under a pt-
+   class. */
+
+@layer components {
+  /* ---------- the view ---------- */
+  .pt .pt-frame {
+    background: #0b0c0e;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pt-frame picture {
+    display: contents;
+  }
+
+  .pt-host,
+  .pt-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .pt-still {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .pt-canvas {
+    cursor: grab;
+    outline: none;
+    /* A finger's vertical swipe scrolls the page; with an object selected, the finger moves it instead. */
+    touch-action: pan-y;
+  }
+
+  .pt-frame[data-selected] .pt-canvas {
+    touch-action: none;
+  }
+
+  .pt-canvas:active {
+    cursor: grabbing;
+  }
+
+  .pt-frame:has(.pt-canvas:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .pt-ov {
+    position: absolute;
+    z-index: 2;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .pt-ov-top {
+    top: 10px;
+  }
+
+  .pt-ov-compare {
+    top: 38px;
+  }
+
+  .pt-ov-bottom {
+    bottom: 13px;
+    justify-content: flex-start;
+  }
+
+  .pt-chip {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: rgba(11, 12, 14, 0.74);
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+
+  /* Wide enough for "4,096 spp", so the count's growth does not shift the chip's edge. */
+  .pt-spp {
+    min-width: 10ch;
+    text-align: right;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pt-spp small {
+    font-size: 10px;
+    opacity: 0.7;
+  }
+
+  .pt-sel {
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  /* Convergence: a hairline along the bottom edge that fills with accent as the noise falls. */
+  .pt-conv {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(238, 241, 242, 0.16);
+    pointer-events: none;
+  }
+
+  .pt-conv span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s linear;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pt-conv span {
+      transition: none;
+    }
+  }
+
+  /* ---------- instruments: a row of ruled cells, like a title block ---------- */
+  .pt-inst > div:nth-child(4n) {
+    border-right: 0;
+  }
+
+  .pt-inst > div:nth-last-child(-n + 4) {
+    border-bottom: 0;
+  }
+
+  .pt-inst dd {
+    color: var(--ink);
+  }
+
+  @media (max-width: 700px) {
+    .pt-inst > div:nth-child(4n) {
+      border-right: 1px solid var(--hair);
+    }
+
+    .pt-inst > div:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .pt-inst > div:nth-last-child(-n + 4) {
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .pt-inst > div:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+
+  .pt-cap .cap {
+    max-width: 46em;
+  }
+
+  /* ---------- the panel: the plate's lettered controls ---------- */
+  .pt .pt-panel dt {
+    padding-top: 7px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .pt .pt-panel dd {
+    row-gap: 3px;
+  }
+
+  .pt .pt-panel button:focus-visible,
+  .pt .pt-panel select:focus-visible,
+  .pt .pt-panel input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .pt .pt-panel select {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    padding: 3px 6px;
+    max-width: 100%;
+  }
+
+  .pt-slider,
+  .pt-colour {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .pt .pt-panel .pt-slider output,
+  .pt .pt-panel .pt-colour output {
+    min-width: 0;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+
+  .pt-slider input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 80px;
+    height: 20px;
+    margin: 0;
+    background: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .pt-slider input[type="range"]::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(90deg, var(--ink) var(--f, 0%), var(--hair) var(--f, 0%));
+  }
+
+  .pt-slider input[type="range"]::-moz-range-track {
+    height: 2px;
+    background: var(--hair);
+  }
+
+  .pt-slider input[type="range"]::-moz-range-progress {
+    height: 2px;
+    background: var(--ink);
+  }
+
+  .pt-slider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 14px;
+    margin-top: -6px;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+  }
+
+  .pt-slider input[type="range"]::-moz-range-thumb {
+    width: 8px;
+    height: 12px;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 0;
+  }
+
+  .pt-colour input[type="color"] {
+    width: 34px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .pt-colour input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .pt-colour input[type="color"]::-webkit-color-swatch {
+    border: 0;
+  }
+}

@@ -1,0 +1,30 @@
+/* The open ocean's stage, shared by its face and its live part: as wide as
+   the sheet, nearly a screen tall (shorter on a phone). Imported by
+   index.tsx: the face needs the phone's media query before the live part's
+   stylesheet (ocean.css) loads. The control sheet and the instrument strip
+   are laid over the stage by the live part, so they take no room here. */
+@layer components {
+  .oc-stage {
+    position: relative;
+    height: max(560px, calc(100svh - 92px));
+    margin: 0 calc(-1 * var(--margin));
+    overflow: hidden;
+    background: #1a1c22;
+    border-top: 2px solid var(--rule);
+    border-bottom: 2px solid var(--rule);
+  }
+
+  .oc-stage .oc-still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 700px) {
+    .oc-stage {
+      height: max(440px, 70svh);
+    }
+  }
+}

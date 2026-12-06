@@ -1,0 +1,71 @@
+/* The engine viewport's face: the default scene's still in a dark box as
+   tall as the workspace the live part mounts, with the still where the
+   workspace's viewport will be (under the menus and tools, beside the right
+   dock, above the timeline and bottom dock; the docks stack under it below
+   1000 px). Imported by index.tsx: the face needs these media queries
+   before engine-viewport.css (the live part's stylesheet) loads. Without
+   JavaScript there is no workspace to make room for: the box is the still. */
+@layer components {
+  .ev-face {
+    box-sizing: border-box;
+    height: clamp(620px, calc(100svh - 112px), 1240px);
+    margin: 0 calc(-1 * var(--margin));
+    padding: 87px 334px 253px 0;
+    background: #08090b;
+  }
+
+  .ev-face-vp {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .ev-face .ev-still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 999px) {
+    .ev-face {
+      height: auto;
+      padding: 92px 0 827px;
+    }
+
+    .ev-face-vp {
+      height: clamp(320px, 62svh, 620px);
+    }
+  }
+
+  @media (max-width: 699px) {
+    .ev-face {
+      padding-bottom: 1258px;
+    }
+
+    .ev-face-vp {
+      height: auto;
+      aspect-ratio: 4 / 5;
+      max-height: 72svh;
+    }
+  }
+
+  @media (scripting: none) {
+    .ev-face {
+      height: auto;
+      padding: 0;
+    }
+
+    .ev-face-vp {
+      height: auto;
+      aspect-ratio: 2000 / 640;
+    }
+  }
+
+  @media (scripting: none) and (max-width: 699px) {
+    .ev-face-vp {
+      aspect-ratio: 4 / 5;
+    }
+  }
+}

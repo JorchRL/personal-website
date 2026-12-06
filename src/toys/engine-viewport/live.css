@@ -1,0 +1,273 @@
+/* What only the live editor shows: the menus, the command palette, the help
+   sheet, the outliner's drag marks and rename field, and the cursor while a
+   number is scrubbed. It loads with the live part, on this page only. The
+   workspace's own look is in engine-viewport.css, beside it. */
+
+@layer components {
+  .ev-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+  }
+
+  .ev-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 40;
+    min-width: 250px;
+    max-height: 70vh;
+    overflow: auto;
+    padding: 4px 0;
+    background: var(--ev-bg2);
+    border: 1px solid var(--ev-line2);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+
+  .ev-menu button {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 26px;
+    padding: 0 12px 0 8px !important;
+    font-size: 12.5px;
+    color: var(--ev-text) !important;
+    text-align: left;
+    border: 0 !important;
+  }
+
+  .ev-menu button:not(:disabled):hover,
+  .ev-menu button:focus-visible {
+    background: var(--ev-sig) !important;
+    color: #120700 !important;
+  }
+
+  .ev-menu button:disabled {
+    color: var(--ev-faint) !important;
+  }
+
+  .ev-menu .ck {
+    width: 12px;
+    color: var(--ev-ok);
+  }
+
+  .ev-menu .l {
+    flex: 1;
+  }
+
+  .ev-menu .g {
+    width: 16px;
+    text-align: center;
+    color: var(--ev-dim);
+  }
+
+  .ev-menu-cap {
+    display: block;
+    padding: 6px 12px 2px;
+    font-size: 9.5px;
+    font-weight: 650;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ev-dim);
+  }
+
+  .ev-addmenu {
+    top: 26px;
+  }
+
+  /* ---- the outliner's drag marks and rename field ---- */
+  .ev-node[data-drop="before"]::after,
+  .ev-node[data-drop="after"]::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 0;
+    height: 2px;
+    background: var(--ev-sig);
+    pointer-events: none;
+  }
+
+  .ev-node[data-drop="before"]::after {
+    top: -1px;
+  }
+
+  .ev-node[data-drop="after"]::after {
+    bottom: -1px;
+  }
+
+  .ev-node[data-drop="inside"] {
+    outline: 1px solid var(--ev-sig);
+    outline-offset: -1px;
+  }
+
+  .ev-rename {
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    padding: 0 4px;
+    background: var(--ev-bg0);
+    border: 1px solid var(--ev-sig);
+    color: #fff;
+    font: inherit;
+  }
+
+  body.ev-scrubbing,
+  body.ev-scrubbing * {
+    cursor: ew-resize !important;
+    user-select: none !important;
+  }
+
+  /* ---- dialogs ---- */
+  .ev-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12vh 16px 16px;
+    background: rgba(4, 5, 6, 0.55);
+  }
+
+  .ev-dialog {
+    width: min(620px, 100%);
+    max-height: 76vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--ev-bg1);
+    border: 1px solid var(--ev-line2);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    color: var(--ev-text);
+    font-size: 13px;
+  }
+
+  .ev-palette-input {
+    height: 42px;
+    padding: 0 14px;
+    background: var(--ev-bg0);
+    border: 0;
+    border-bottom: 1px solid var(--ev-line2);
+    color: #fff;
+    font: 14px var(--sans);
+    outline: none !important;
+  }
+
+  .ev-palette ul {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+    overflow: auto;
+  }
+
+  .ev-palette li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 30px;
+    padding: 0 14px;
+    cursor: pointer;
+  }
+
+  .ev-palette li .m {
+    width: 52px;
+    font: 10px var(--mono);
+    color: var(--ev-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .ev-palette li .l {
+    flex: 1;
+  }
+
+  .ev-palette li .l i {
+    font-style: normal;
+    color: var(--ev-ok);
+  }
+
+  .ev-palette li[aria-disabled] {
+    color: var(--ev-faint);
+  }
+
+  .ev-palette li.on {
+    background: var(--ev-sig-dim);
+    box-shadow: inset 2px 0 0 var(--ev-sig);
+  }
+
+  .ev-palette li.none {
+    color: var(--ev-dim);
+    cursor: default;
+  }
+
+  .ev-help {
+    width: min(980px, 100%);
+    padding: 14px 18px 16px;
+    overflow: auto;
+  }
+
+  .ev-help-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .ev-help-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 750;
+    color: #fff;
+  }
+
+  .ev-help-head button {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 10px;
+    border: 1px solid var(--ev-line2);
+    color: var(--ev-text2);
+  }
+
+  .ev-help-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px 22px;
+    margin-bottom: 12px;
+  }
+
+  .ev-help h3 {
+    margin: 0 0 6px;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ev-dim);
+  }
+
+  .ev-help dl {
+    margin: 0;
+  }
+
+  .ev-help dl div {
+    display: grid;
+    grid-template-columns: minmax(84px, auto) minmax(0, 1fr);
+    gap: 10px;
+    padding: 3px 0;
+    border-top: 1px solid var(--ev-line);
+    font-size: 12px;
+  }
+
+  .ev-help dt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    color: var(--ev-text);
+    font-size: 11.5px;
+  }
+
+  .ev-help dd {
+    margin: 0;
+    color: var(--ev-text2);
+  }
+}

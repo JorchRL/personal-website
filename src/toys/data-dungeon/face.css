@@ -1,0 +1,15 @@
+/* The data dungeon's face: what inline styles cannot hold (the desk's two
+   columns, a phone's sizes). Loaded on every toy page, so all of it is under
+   .dd, the toy's plate. The rest of the desk's layout is inline (Workspace.tsx). */
+@layer components {
+  .plate.dd { --dd-fs: 12px; --dd-lh: 18px; --dd-eh: 380px; --dd-kg: 18px; }
+  .dd .dd-desk { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 28px; align-items: start; }
+  .dd .dd-world { grid-column: 1 / span 7; min-width: 0; }
+  .dd .dd-data { grid-column: 8 / span 5; min-width: 0; }
+  @media (max-width: 1100px) { .dd .dd-world, .dd .dd-data { grid-column: 1 / -1; } }
+  /* 16 px on a phone, or it zooms the page when the editor takes focus. */
+  @media (max-width: 700px) {
+    .plate.dd { --dd-fs: 16px; --dd-lh: 22px; --dd-eh: 330px; --dd-kg: 12px; }
+    .dd .dd-plan-note { display: none; }
+  }
+}

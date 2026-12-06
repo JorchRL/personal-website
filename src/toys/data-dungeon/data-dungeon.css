@@ -1,0 +1,214 @@
+/* ------------------------------------------------------------------
+   The data dungeon's live look. Imported by Live.tsx, so it loads with the
+   live part, on this toy's page only. The desk's layout is inline
+   (Workspace.tsx) and in face.css, so the face holds the same boxes; here
+   only the live part's own pieces (the canvases, the HUD, the editor) and
+   what moves nothing. Every rule is scoped under a dd- class.
+   ------------------------------------------------------------------ */
+
+@layer components {
+  .dd-view {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .frame.dd-view[data-focused] {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .dd-host,
+  .dd-canvas,
+  .dd-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .dd-canvas {
+    image-rendering: pixelated;
+    object-fit: fill;
+    cursor: grab;
+    outline: none;
+  }
+
+  .dd-host:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .dd-canvas:active {
+    cursor: grabbing;
+  }
+
+  .dd-overlay {
+    pointer-events: none;
+  }
+
+  .dd-hud {
+    position: absolute;
+    left: 10px;
+    bottom: 16px;
+    right: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .dd-hud span {
+    background: var(--paper);
+    color: var(--ink);
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+
+  .dd-hud .dd-msg {
+    border-left: 3px solid var(--accent);
+  }
+
+  .dd-hint {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    padding: 6px 11px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .dd-n {
+    color: var(--ink-3);
+  }
+
+  .plate .controls button[aria-pressed="true"] .dd-n {
+    color: #b9bfc5;
+  }
+
+  .dd-ok::before {
+    content: "";
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.5em;
+    background: var(--ink);
+  }
+
+  .dd-bad {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .dd-error {
+    display: block;
+    width: 100%;
+    font: inherit;
+    font-size: 11px;
+    text-align: left;
+    color: var(--ink);
+    background: rgba(255, 63, 15, 0.12);
+    border: 0;
+    border-left: 3px solid var(--accent);
+    border-radius: 0;
+    padding: 3px 7px;
+    cursor: pointer;
+  }
+
+  .dd-error .dd-keep {
+    color: var(--ink-2);
+  }
+
+  /* The live editor: a gutter beside a textarea, scrolled together. */
+  .dd-gutter,
+  .dd-text {
+    font-family: var(--mono);
+    font-size: var(--dd-fs);
+    line-height: var(--dd-lh);
+    font-feature-settings: "zero" 1;
+    tab-size: 2;
+  }
+
+  .dd-ed {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .dd-gutter {
+    margin: 0;
+    padding: 8px 8px 8px 0;
+    overflow: hidden;
+    text-align: right;
+    color: var(--ink-3);
+    border-right: 1px solid var(--hair);
+    user-select: none;
+  }
+
+  .dd-gutter .bad {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .dd-text {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    white-space: pre;
+    overflow: auto;
+    resize: none;
+    outline: none;
+  }
+
+  .dd-text:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .dd-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--dd-lh);
+    background: rgba(255, 63, 15, 0.13);
+    border-left: 3px solid var(--accent);
+    pointer-events: none;
+  }
+
+  .dd-plan-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .dd-plan-canvas:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 700px) {
+    .dd-hud {
+      right: 10px;
+    }
+  }
+}

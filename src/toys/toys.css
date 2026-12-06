@@ -45,7 +45,57 @@
     margin-top: 40px;
   }
 
+  /* An unreleased toy, off production only (src/toys/released.ts): marked on
+     its row and in its page's head. */
+  .toy-unreleased {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border: 1px dashed var(--accent);
+  }
+
+  .toys .d .toy-unreleased {
+    display: table;
+    margin-top: 8px;
+  }
+
+  /* The link to a toy's post, under its figure (src/toys/ToyPost.tsx). */
+  .toy-post {
+    margin-top: 40px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    align-items: baseline;
+  }
+
+  .toy-post .label {
+    grid-column: 1 / span 3;
+    margin: 0;
+  }
+
+  .toy-post .t {
+    grid-column: 4 / span 7;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .toy-post a {
+    color: var(--ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+
   @media (max-width: 700px) {
+    .toy-post .label,
+    .toy-post .t {
+      grid-column: 1 / -1;
+    }
+
     .toys .t,
     .toys .d,
     .toys .go {

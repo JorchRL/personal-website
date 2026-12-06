@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { site } from "@content/site";
+import { released } from "@/toys/released";
 import { laterSheets, sections, sheetLabel, shownSheets } from "@/ui/sections";
 
 describe("site constants", () => {
@@ -106,7 +107,13 @@ describe("sheet numbers", () => {
 
   it.each([
     ["locally and on a preview", {}, ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV", "07 Work with me"]],
-    ["on a production deploy, /toys hidden", { VERCEL_ENV: "production" }, ["01 Work", "02 Blog", "03 Art", "04 About", "05 CV", "06 Work with me"]],
+    [
+      released.length ? "on a production deploy, a toy released" : "on a production deploy, no toy released: /toys hidden",
+      { VERCEL_ENV: "production" },
+      released.length
+        ? ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV", "07 Work with me"]
+        : ["01 Work", "02 Blog", "03 Art", "04 About", "05 CV", "06 Work with me"],
+    ],
   ])("follow the order of the sheets shown, with no gap (%s)", (_, env, expected) => {
     expect(shownSheets(env).map((s) => `${s.no} ${s.label}`)).toEqual(expected);
     expect(shownSheets(env).map((s) => sheetLabel(s.href, env))).toEqual(expected.map((e) => `Sheet ${e.replace(" ", " — ")}`));

@@ -1,0 +1,279 @@
+/* The plate every toy is set in (src/toys/kit/ToyPlate.tsx): its head, its
+   frame, the caption and the lettered controls. Loaded on every toy page (the
+   toy route imports it): a toy's face uses only these classes, so it reads
+   right with JavaScript off. A toy's own stylesheet is imported by its live
+   part, so it loads with that part, on that toy's page only. */
+@layer components {
+  /* On a toy's page the figure's box (.toy-figure, toys.css) sets the gap. */
+  .toy-figure .plate {
+    margin-top: 0;
+  }
+
+  .plate-head {
+    align-items: baseline;
+    padding-bottom: 10px;
+  }
+
+  .plate-head .fig {
+    grid-column: 1 / span 1;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .plate-head h2,
+  .plate-head h1 {
+    grid-column: 2 / span 6;
+    margin: 0;
+    font-size: clamp(28px, 3vw, 42px);
+    font-weight: 780;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+
+  /* The readout takes the columns the title leaves (8–12). Where even that
+     is too narrow for all of it, its optional part (.ro-opt) drops out
+     before anything is cut. */
+  .plate-head .readout {
+    grid-column: 8 / span 5;
+    container-type: inline-size;
+    text-align: right;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @container (max-width: 540px) {
+    .readout .ro-opt {
+      display: none;
+    }
+  }
+
+  .frame .still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .plate figcaption,
+  .plate .caption {
+    padding-top: 14px;
+    row-gap: 18px;
+    align-items: start;
+  }
+
+  .cap {
+    grid-column: 1 / span 5;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 38em;
+  }
+
+  .cap b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .cap em {
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+
+  .plate .controls {
+    grid-column: 7 / span 6;
+  }
+
+  .cap p {
+    margin: 0;
+  }
+
+  /* A plate on a toy's own page: the page's h1 is its title. */
+  .plate-head.untitled .readout {
+    grid-column: 2 / span 11;
+  }
+
+  /* A toy's controls, set as a lettered list beside the caption. The face
+     prints the same list hidden, so the box is there before the live part
+     mounts; without JavaScript there is nothing to reserve. */
+  .plate .controls[data-placeholder] {
+    visibility: hidden;
+  }
+
+  @media (scripting: none) {
+    .plate .controls[data-placeholder] {
+      display: none;
+    }
+  }
+
+  .plate .controls dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 18px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .plate .controls dt,
+  .plate .controls dd {
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .plate .controls dt {
+    white-space: nowrap;
+  }
+
+  .plate .controls dt b {
+    font-weight: 600;
+    color: var(--accent-ink);
+    margin-right: 6px;
+  }
+
+  .plate .controls dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .plate .controls button {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 2px 7px;
+    margin: 0;
+    cursor: pointer;
+    line-height: 1.5;
+  }
+
+  .plate .controls button:hover {
+    background: var(--hair);
+  }
+
+  .plate .controls button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .plate .controls button:disabled {
+    cursor: default;
+  }
+
+  .plate .controls output {
+    font-family: var(--mono);
+    font-size: 12px;
+    min-width: 7em;
+    text-align: center;
+  }
+
+  /* The Run button over a toy's still (RunSlot.tsx): in a zero-height anchor,
+     moved over the still by a transform, so it moves nothing on the page.
+     Hidden until placed, and without JavaScript. */
+  .run-anchor {
+    position: relative;
+    z-index: 5;
+    height: 0;
+  }
+
+  .run-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    border-color: var(--paper);
+    cursor: pointer;
+  }
+
+  .run-btn[data-placed] {
+    visibility: visible;
+  }
+
+  .run-btn:disabled {
+    cursor: default;
+  }
+
+  .run-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (scripting: none) {
+    .run-anchor {
+      display: none;
+    }
+  }
+
+  .run-slot:focus {
+    outline: none;
+  }
+
+  /* The frame's shape, set by the toy on the frame (--aspect, and
+     --aspect-narrow on a phone), so the face and the live part share one box. */
+  .frame[style*="--aspect"] {
+    aspect-ratio: var(--aspect);
+  }
+  @media (max-width: 1100px) {
+    .plate .controls,
+    .cap {
+      grid-column: 1 / span 12;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .frame[style*="--aspect-narrow"] {
+      aspect-ratio: var(--aspect-narrow);
+    }
+
+    .plate-head {
+      row-gap: 6px;
+    }
+
+    .plate-head .fig {
+      grid-column: 1 / span 1;
+    }
+
+    .plate-head .readout {
+      grid-column: 1 / -1;
+      text-align: left;
+      font-size: 10.5px;
+    }
+
+    .cap,
+    .plate .controls {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+
+    .plate .controls {
+      justify-self: stretch;
+    }
+
+    .plate-head.untitled .readout {
+      grid-column: 2 / -1;
+    }
+
+    .plate .controls dl {
+      column-gap: 10px;
+    }
+
+    .plate .controls dt {
+      font-size: 10.5px;
+    }
+
+  }
+}

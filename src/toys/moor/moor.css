@@ -1,0 +1,288 @@
+/* The moor's live look: the canvas over the stage, the dock of controls and
+   the readout at the stage's foot, and photo mode. Imported by Live.tsx, so it
+   loads with the live part on this page only; the walk and the stage's box are
+   in face.css. */
+@layer components {
+  html.moor-photo {
+    overflow: hidden;
+  }
+
+  .moor-walk {
+    --moor-ink: #ece6d9;
+    --moor-ink-2: #c9c2b4;
+    --moor-ember: #eaa35f;
+    --moor-line: rgba(236, 230, 217, 0.2);
+    --moor-panel: rgba(7, 8, 11, 0.72);
+  }
+
+  .moor-walk .moor-stage {
+    color: var(--moor-ink);
+  }
+
+  .moor-live,
+  .moor-canvas-host,
+  .moor-canvas-host canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .moor-canvas-host:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  /* The dock and readout, at the stage's foot. On load the page's head
+     pushes the stage down past the screen's bottom edge; the live part
+     lifts the dock by that much (--lift) so it is on screen. */
+  .moor-ui {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: translateY(calc(-1 * var(--lift, 0px)));
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 64px 40px 20px;
+    background: linear-gradient(0deg, rgba(4, 5, 7, 0.6), rgba(4, 5, 7, 0));
+    pointer-events: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .moor-ui > * {
+    pointer-events: auto;
+  }
+
+  .moor-dock {
+    width: min(360px, 100%);
+  }
+
+  .moor-bar {
+    display: flex;
+    gap: 8px;
+  }
+
+  .moor-btn {
+    font: inherit;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--moor-ink);
+    background: var(--moor-panel);
+    border: 1px solid var(--moor-line);
+    border-radius: 0;
+    padding: 9px 12px;
+    cursor: pointer;
+  }
+
+  .moor-btn:hover:not(:disabled) {
+    border-color: var(--moor-ember);
+    color: #fff;
+  }
+
+  .moor-btn.primary {
+    border-color: var(--moor-ember);
+    color: var(--moor-ember);
+  }
+
+  .moor-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .moor-btn[aria-expanded]::after {
+    content: " +";
+  }
+
+  .moor-btn[aria-expanded="true"]::after {
+    content: " −";
+  }
+
+  .moor-panel {
+    margin-top: 8px;
+    padding: 6px 14px 12px;
+    background: var(--moor-panel);
+    border: 1px solid var(--moor-line);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .moor-panel[hidden] {
+    display: none;
+  }
+
+  .moor-ctl {
+    display: grid;
+    grid-template-columns: 5ch 1fr 7ch;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--moor-line);
+  }
+
+  .moor-label {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--moor-ink-2);
+  }
+
+  .moor-ctl output {
+    text-align: right;
+    color: var(--moor-ink);
+  }
+
+  .moor-ctl input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .moor-ctl input[type="range"]::-webkit-slider-runnable-track {
+    height: 1px;
+    background: linear-gradient(90deg, var(--moor-ember) var(--f, 0%), rgba(236, 230, 217, 0.35) var(--f, 0%));
+  }
+
+  .moor-ctl input[type="range"]::-moz-range-track {
+    height: 1px;
+    background: rgba(236, 230, 217, 0.35);
+  }
+
+  .moor-ctl input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 9px;
+    height: 15px;
+    margin-top: -7px;
+    background: var(--moor-ink);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .moor-ctl input[type="range"]::-moz-range-thumb {
+    width: 9px;
+    height: 15px;
+    background: var(--moor-ink);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .moor-ctl input[type="range"]:focus-visible {
+    outline: 1px solid var(--moor-ember);
+    outline-offset: 2px;
+  }
+
+  .moor-techniques {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px 0;
+  }
+
+  .moor-chip {
+    font: inherit;
+    color: var(--moor-ink-2);
+    background: none;
+    border: 1px solid var(--moor-line);
+    border-radius: 0;
+    padding: 3px 7px;
+    cursor: pointer;
+  }
+
+  .moor-chip[aria-pressed="true"] {
+    color: #120c08;
+    background: var(--moor-ink);
+    border-color: var(--moor-ink);
+  }
+
+  .moor-chip:disabled {
+    cursor: default;
+  }
+
+  .moor-stats {
+    margin: 0;
+    max-width: 30em;
+    text-align: right;
+    color: var(--moor-ink-2);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+  }
+
+  .moor-stage :focus-visible {
+    outline: 1px solid var(--moor-ember);
+    outline-offset: 3px;
+  }
+
+  /* Photo mode: the scene alone, over everything. */
+  .moor-walk .moor-stage.photo {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    height: 100dvh;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .moor-stage.photo.dragging {
+    cursor: grabbing;
+  }
+
+  .moor-stage.photo .moor-ui {
+    display: none;
+  }
+
+  .moor-hud {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+    padding: 18px 40px;
+    background: linear-gradient(0deg, rgba(4, 5, 7, 0.7), rgba(4, 5, 7, 0));
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--moor-ink-2);
+  }
+
+  .moor-hud[hidden] {
+    display: none;
+  }
+
+  .moor-hud .moor-btn {
+    margin-left: auto;
+  }
+
+
+  @media (max-width: 700px) {
+    .moor-ui {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 48px 16px 14px;
+    }
+
+    .moor-dock {
+      width: 100%;
+    }
+
+    .moor-stats {
+      text-align: left;
+      font-size: 10.5px;
+    }
+
+    .moor-hud {
+      padding: 14px 16px;
+    }
+  }
+}

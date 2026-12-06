@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findTodos, stripTodos } from "@/content/todos";
 import { renderMarkdown } from "@/content/Markdown";
+import { released } from "@/toys/released";
 
 describe("findTodos", () => {
   it("finds a TODO running to the end of the line", () => {
@@ -106,6 +107,24 @@ describe("pnpm todos", () => {
       expect(run({}).status).toBe(0);
       expect(run({ VERCEL_ENV: "preview" }).status).toBe(0);
       expect(run({ VERCEL_ENV: "development" }).status).toBe(0);
+    });
+
+    it("counts the toys' TODOs only once a toy is released (src/toys/released.ts)", () => {
+      const dir = mkdtempSync(path.join(tmpdir(), "todos-toys-"));
+      try {
+        mkdirSync(path.join(dir, "content"));
+        writeFileSync(path.join(dir, "content/toys.ts"), 'export const lead = "TODO(jorge): the intro";\n');
+        const gate = (env: Record<string, string>) =>
+          spawnSync("node", [script, "--gate", "--root", dir], {
+            encoding: "utf8",
+            env: { ...process.env, STRICT_TODOS: "", VERCEL_ENV: "", ...env },
+          });
+        const expected = released.length > 0 ? 1 : 0;
+        expect(gate({ STRICT_TODOS: "1" }).status).toBe(expected);
+        expect(gate({ VERCEL_ENV: "production" }).status).toBe(expected);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
     });
 
     it("passes a production deploy once no TODO is left", () => {

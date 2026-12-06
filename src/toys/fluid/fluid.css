@@ -1,0 +1,461 @@
+/* The ink bath's live look (its stage's box is face.css, shared with the
+   face): the canvas, the registration marks, the view's key, the keyboard's
+   pen, the panel of lettered controls and the instruments. Imported by
+   Live.tsx, so it loads with the live part on this page only. Technical
+   print: paper, ink, hairlines, mono labels; the accent only on marks, focus
+   and the plot's last point. */
+
+@layer components {
+  .fl-host,
+  .fl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .fl-host:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .fl-canvas {
+    touch-action: none;
+    cursor: crosshair;
+    outline: none;
+  }
+
+  .fl-frame[data-tool="erase"] .fl-canvas {
+    cursor: cell;
+  }
+
+  .fl-canvas:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* Registration marks in the bath's corners. */
+  .fl-crop {
+    position: absolute;
+    z-index: 2;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    border: 0 solid var(--ink);
+  }
+
+  .fl-crop.tl {
+    left: 8px;
+    top: 8px;
+    border-left-width: 1px;
+    border-top-width: 1px;
+  }
+
+  .fl-crop.tr {
+    right: 8px;
+    top: 8px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+  }
+
+  .fl-crop.bl {
+    left: 8px;
+    bottom: 8px;
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+  }
+
+  .fl-crop.br {
+    right: 8px;
+    bottom: 8px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+
+  /* The view's key, lower left. */
+  .fl-legend {
+    position: absolute;
+    z-index: 2;
+    left: 28px;
+    bottom: 12px;
+    right: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    width: fit-content;
+    max-width: calc(100% - 56px);
+    padding: 4px 8px;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    border: 1px solid var(--hair);
+    pointer-events: none;
+  }
+
+  .fl-legend-note {
+    color: var(--ink-2);
+  }
+
+  .fl-bar {
+    display: inline-block;
+    width: 110px;
+    height: 8px;
+    border: 1px solid var(--hair);
+  }
+
+  .fl-bar.diverging {
+    background: linear-gradient(90deg, #1f426f, #6b84a3 30%, var(--paper) 50%, #e0957d 70%, #cf4520);
+  }
+
+  .fl-bar.sequential {
+    background: linear-gradient(90deg, var(--paper), #7d8086 60%, var(--ink) 75%, #cf4520 75.1%);
+  }
+
+  /* The keyboard's pen. */
+  .fl-pen {
+    position: absolute;
+    z-index: 3;
+    width: 22px;
+    height: 22px;
+    margin: 0 0 -11px -11px;
+    pointer-events: none;
+    border: 1px solid var(--accent);
+  }
+
+  .fl-pen::before,
+  .fl-pen::after {
+    content: "";
+    position: absolute;
+    background: var(--accent);
+  }
+
+  .fl-pen::before {
+    left: 10px;
+    top: -6px;
+    width: 1px;
+    height: 32px;
+  }
+
+  .fl-pen::after {
+    top: 10px;
+    left: -6px;
+    height: 1px;
+    width: 32px;
+  }
+
+  .fl-hint {
+    position: absolute;
+    z-index: 2;
+    right: 28px;
+    top: 14px;
+    padding: 3px 8px;
+    background: var(--ink);
+    color: var(--paper);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fl-hint {
+      animation: fl-hint 6s ease-out 2.5s both;
+    }
+  }
+
+  @keyframes fl-hint {
+    0%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- the panel ---------- */
+  .fl-panel {
+    min-width: 0;
+    padding-top: 26px;
+  }
+
+  .fl-controls {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .fl-controls dt,
+  .fl-controls dd {
+    margin: 0;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .fl-controls dt {
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+
+  .fl-controls dt b {
+    font-weight: 600;
+    color: var(--accent-ink);
+    margin-right: 6px;
+  }
+
+  .fl-controls dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .fl-panel button {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 2px 6px;
+    margin: 0;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .fl-panel button:hover:not(:disabled):not([aria-pressed="true"]) {
+    background: var(--hair);
+  }
+
+  .fl-panel button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .fl-panel button:disabled {
+    cursor: default;
+  }
+
+  .fl-panel :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* An ink's swatch before its name. */
+  .fl-ink button::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 5px;
+    vertical-align: 0;
+    background: var(--swatch);
+    border: 1px solid var(--hair);
+  }
+
+  .fl-ink.ink-0 {
+    --swatch: #2a2b31;
+  }
+
+  .fl-ink.ink-1 {
+    --swatch: #1f426f;
+  }
+
+  .fl-ink.ink-2 {
+    --swatch: #cf4520;
+  }
+
+  .fl-ink.ink-3 {
+    --swatch: var(--paper);
+  }
+
+  .fl-stepper {
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .fl-stepper output {
+    min-width: 6ch;
+    text-align: center;
+  }
+
+  .fl-slider {
+    display: flex;
+    flex: 1 1 140px;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .fl-slider output {
+    min-width: 9ch;
+    text-align: right;
+  }
+
+  .fl-slider input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    min-width: 60px;
+    height: 20px;
+    margin: 0 0 0 6px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .fl-slider input[type="range"]:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .fl-slider input[type="range"]::-webkit-slider-runnable-track {
+    height: 1px;
+    background: linear-gradient(90deg, var(--ink) var(--f, 0%), var(--ink-3) var(--f, 0%));
+  }
+
+  .fl-slider input[type="range"]::-moz-range-track {
+    height: 1px;
+    background: var(--ink-3);
+  }
+
+  .fl-slider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 9px;
+    height: 15px;
+    margin-top: -7px;
+    background: var(--ink);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .fl-slider input[type="range"]::-moz-range-thumb {
+    width: 9px;
+    height: 15px;
+    background: var(--ink);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .fl-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---------- instruments: a title block ---------- */
+  .fl-inst {
+    margin-top: 18px;
+  }
+
+  .fl-inst > h3 {
+    margin: 0 0 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .fl-readings {
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .fl-readings div {
+    display: grid;
+    grid-template-columns: 13ch minmax(0, 1fr);
+    gap: 10px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .fl-readings dt {
+    color: var(--ink-3);
+  }
+
+  .fl-readings dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fl-plot {
+    margin: 12px 0 0;
+  }
+
+  .fl-plot figcaption {
+    color: var(--ink-2);
+    margin-bottom: 4px;
+  }
+
+  .fl-plot svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .fl-plot text {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    fill: var(--ink-3);
+  }
+
+  .fl-plot .grid {
+    stroke: var(--hair);
+    stroke-width: 1;
+  }
+
+  .fl-plot .line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+
+  .fl-plot .pt {
+    fill: var(--ink);
+  }
+
+  .fl-plot .end {
+    fill: var(--accent);
+  }
+
+  /* ---------- tablet: the panel under the figure ---------- */
+  @media (max-width: 1100px) {
+    .fl-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 24px;
+      padding-top: 0;
+    }
+
+    .fl-inst {
+      margin-top: 0;
+    }
+  }
+
+  /* ---------- phone: everything stacked ---------- */
+  @media (max-width: 760px) {
+    .fl-panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fl-legend {
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      max-width: calc(100% - 20px);
+    }
+
+    .fl-legend-note {
+      display: none;
+    }
+
+    .fl-hint {
+      right: 14px;
+    }
+  }
+}

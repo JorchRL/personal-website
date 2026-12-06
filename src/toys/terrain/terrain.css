@@ -1,0 +1,778 @@
+/* ------------------------------------------------------------------
+   Terrain: a stage with the island on it, filling the figure's frame (its
+   height is set inline, Stage.tsx), the panel printed on paper over its
+   left side (a bottom sheet on a phone), the instruments along its foot.
+   Imported by Live.tsx, so it loads with the live part, on this page only.
+   ------------------------------------------------------------------ */
+
+@layer components {
+  /* ---- the stage ---- */
+  .tr-live,
+  .tr-live picture,
+  .tr-host,
+  .tr-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .tr-host {
+    outline: none;
+  }
+
+  .tr-host:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .tr-canvas {
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .tr-host.dragging .tr-canvas {
+    cursor: grabbing;
+  }
+
+  .tr-host:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 2px solid var(--accent);
+    pointer-events: none;
+  }
+
+  /* ---- the panel: paper over the scene ---- */
+  .tr-panel {
+    --tr-line: var(--hair);
+    position: absolute;
+    z-index: 3;
+    top: 14px;
+    left: 14px;
+    bottom: 58px;
+    width: 352px;
+    display: flex;
+    flex-direction: column;
+    background: rgba(238, 241, 242, 0.97);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    font-size: 13px;
+  }
+
+  .tr-panel:not([data-open]) {
+    bottom: auto;
+  }
+
+  .tr-panel-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tr-panel:not([data-open]) .tr-panel-bar {
+    border-bottom: 0;
+  }
+
+  .tr-panel-now {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+  }
+
+  .tr-panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 14px 16px;
+  }
+
+  .tr-panel-body[hidden],
+  .tr-panel [role="tabpanel"][hidden] {
+    display: none;
+  }
+
+  .tr-btn {
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 8px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tr-btn:hover:not(:disabled):not([aria-pressed="true"]) {
+    background: #fff;
+  }
+
+  .tr-btn.primary {
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  .tr-btn.primary:hover:not(:disabled) {
+    background: #000;
+    box-shadow: inset 0 -3px 0 var(--accent);
+  }
+
+  .tr-btn.small {
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+
+  .tr-btn:disabled,
+  .tr-chip:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .tr-btn[aria-expanded]::after {
+    content: " +";
+  }
+
+  .tr-btn[aria-expanded="true"]::after {
+    content: " −";
+  }
+
+  .tr-btn[aria-pressed="true"] {
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  .tr-panel :focus-visible,
+  .tr-hud :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .tr-tabs {
+    display: flex;
+    gap: 0;
+    margin: 0 -14px 12px;
+    border-bottom: 1px solid var(--tr-line);
+  }
+
+  .tr-tabs [role="tab"] {
+    flex: 1;
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 11px 0 9px;
+    cursor: pointer;
+  }
+
+  .tr-tabs [role="tab"][aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .tr-label {
+    font: 11px/1.2 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .tr-seed {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 10px;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--tr-line);
+  }
+
+  .tr-seed input {
+    font: 600 14px/1 var(--mono);
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 7px 8px;
+    min-width: 0;
+  }
+
+  .tr-seed input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .tr-seed .tr-btn {
+    grid-row: 2;
+  }
+
+  .tr-seed .tr-btn:first-of-type {
+    grid-column: 1 / 2;
+  }
+
+  .tr-seed .tr-btn:last-of-type {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  /* The rail: the seven stages, each a numbered row with its time. */
+  .tr-rail {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--tr-line);
+  }
+
+  .tr-rail button {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.6ch 1fr auto;
+    gap: 10px;
+    width: 100%;
+    align-items: baseline;
+    padding: 6px 6px 6px 8px;
+    font: 13px/1.2 var(--sans);
+    color: var(--ink);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .tr-rail button::after {
+    /* The stage's progress, as a hairline that fills. */
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 6px;
+    bottom: 1px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--ink-3) var(--f, 0%), transparent var(--f, 0%));
+    opacity: 0.45;
+  }
+
+  .tr-rail button:hover:not(:disabled) {
+    background: rgba(11, 12, 14, 0.04);
+  }
+
+  .tr-rail button[aria-pressed="true"] {
+    border-left-color: var(--accent);
+    background: rgba(11, 12, 14, 0.06);
+    font-weight: 650;
+  }
+
+  .tr-rail button:disabled {
+    color: var(--ink-3);
+    cursor: default;
+  }
+
+  .tr-rail-no,
+  .tr-rail-t {
+    font: 11px/1.2 var(--mono);
+    color: var(--ink-3);
+  }
+
+  .tr-detail {
+    padding-top: 12px;
+  }
+
+  .tr-detail header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .tr-detail h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .tr-detail h3 .no {
+    font: 12px var(--mono);
+    color: var(--accent-ink);
+    margin-right: 4px;
+  }
+
+  .tr-note {
+    margin: 6px 0 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .tr-ctl {
+    display: grid;
+    grid-template-columns: 8.5ch 1fr 7.5ch;
+    gap: 10px;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--tr-line);
+  }
+
+  .tr-ctl output {
+    text-align: right;
+    font: 11px var(--mono);
+    color: var(--ink);
+  }
+
+  .tr-ctl input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .tr-ctl input[type="range"]::-webkit-slider-runnable-track {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) var(--f, 0%), rgba(11, 12, 14, 0.35) var(--f, 0%));
+  }
+
+  .tr-ctl input[type="range"]::-moz-range-track {
+    height: 1px;
+    background: rgba(11, 12, 14, 0.35);
+  }
+
+  .tr-ctl input[type="range"]::-moz-range-progress {
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .tr-ctl input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 9px;
+    height: 15px;
+    margin-top: -7px;
+    background: var(--ink);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .tr-ctl input[type="range"]::-moz-range-thumb {
+    width: 9px;
+    height: 15px;
+    background: var(--ink);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .tr-choice,
+  .tr-maps,
+  .tr-techniques {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 0;
+  }
+
+  .tr-choice .tr-label {
+    width: 8.5ch;
+    margin-right: 6px;
+  }
+
+  .tr-settings {
+    margin-top: 12px;
+    border-top: 1px solid var(--rule);
+    padding-top: 4px;
+  }
+
+  .tr-maps {
+    margin-top: 8px;
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+  }
+
+  .tr-chip {
+    font: 11px/1 var(--mono);
+    color: var(--ink-2);
+    background: none;
+    border: 1px solid var(--tr-line);
+    border-radius: 0;
+    padding: 5px 7px;
+    cursor: pointer;
+  }
+
+  .tr-chip:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+
+  .tr-chip[aria-pressed="true"] {
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* ---- maps, the octave strip, the Whittaker diagram ---- */
+  .tr-map {
+    margin: 6px 0 0;
+  }
+
+  .tr-map-frame {
+    position: relative;
+    aspect-ratio: 1;
+    border: 1px solid var(--rule);
+    background: #dfe4e7;
+  }
+
+  .tr-map-frame canvas,
+  .tr-map-you {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .tr-map-frame canvas {
+    image-rendering: auto;
+  }
+
+  .tr-map-you path {
+    fill: var(--accent);
+    stroke: var(--ink);
+    stroke-width: 0.6;
+  }
+
+  .tr-map-n {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    font: 10px var(--mono);
+    color: var(--ink);
+  }
+
+  .tr-map-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    font: 11px var(--mono);
+    color: var(--ink-3);
+  }
+
+  .tr-legend {
+    padding-top: 6px;
+  }
+
+  .tr-legend-label {
+    display: block;
+    margin-bottom: 4px;
+    font: 10.5px/1.3 var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+
+  .tr-legend-scale {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+    align-items: center;
+    font: 10.5px var(--mono);
+    color: var(--ink-2);
+  }
+
+  .tr-legend-scale i {
+    height: 8px;
+    border: 1px solid var(--hair);
+  }
+
+  .tr-legend-classes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  .tr-legend-classes i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    border: 1px solid rgba(11, 12, 14, 0.3);
+    vertical-align: -1px;
+  }
+
+  .tr-octaves,
+  .tr-whittaker,
+  .tr-counts {
+    margin: 14px 0 0;
+  }
+
+  .tr-octaves ol {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tr-octaves canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 1px solid var(--hair);
+  }
+
+  .tr-octaves span {
+    font: 9.5px var(--mono);
+    color: var(--ink-3);
+  }
+
+  .tr-whittaker-plot {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .tr-whittaker canvas {
+    width: 100%;
+    aspect-ratio: 320 / 200;
+    border-left: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tr-axis-y,
+  .tr-axis-x {
+    font: 10px var(--mono);
+    color: var(--ink-3);
+  }
+
+  .tr-axis-x {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 3px;
+  }
+
+  .tr-counts {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .tr-counts caption {
+    text-align: left;
+  }
+
+  .tr-counts th,
+  .tr-counts td {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--tr-line);
+    text-align: right;
+    font-weight: 400;
+  }
+
+  .tr-counts th[scope="row"],
+  .tr-counts thead th:first-child {
+    text-align: left;
+  }
+
+  .tr-counts td,
+  .tr-counts thead th {
+    font: 11px var(--mono);
+  }
+
+  .tr-tally {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin: 10px 0 0;
+    border: 1px solid var(--tr-line);
+  }
+
+  .tr-tally div {
+    padding: 6px 8px;
+  }
+
+  .tr-tally div + div {
+    border-left: 1px solid var(--tr-line);
+  }
+
+  .tr-tally dt {
+    font: 10px var(--mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .tr-tally dd {
+    margin: 2px 0 0;
+    font: 600 12px var(--mono);
+  }
+
+  .tr-keys {
+    margin: 12px 0 0;
+    border-top: 1px solid var(--rule);
+    padding-top: 6px;
+  }
+
+  .tr-keys div {
+    display: grid;
+    grid-template-columns: 11ch 1fr;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--tr-line);
+    font-size: 12px;
+  }
+
+  .tr-keys dt {
+    font: 600 11px var(--mono);
+  }
+
+  .tr-keys dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  /* ---- the instruments, along the stage's foot ---- */
+  .tr-hud {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+  }
+
+  .tr-hud > * {
+    pointer-events: auto;
+  }
+
+  .tr-readout {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    background: rgba(238, 241, 242, 0.97);
+    border-top: 1px solid var(--rule);
+    font: 11px/1 var(--mono);
+  }
+
+  .tr-readout div {
+    display: flex;
+    gap: 7px;
+    align-items: baseline;
+    padding: 10px 14px 11px;
+    border-right: 1px solid var(--tr-line, var(--hair));
+  }
+
+  .tr-readout dt {
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 10px;
+  }
+
+  .tr-readout dd {
+    margin: 0;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tr-modes {
+    position: absolute;
+    z-index: 3;
+    top: 14px;
+    right: 14px;
+    display: flex;
+  }
+
+  .tr-modes .tr-btn + .tr-btn {
+    border-left: 0;
+  }
+
+  /* The before/after line. */
+  .tr-split {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 2px solid var(--accent);
+    pointer-events: none;
+  }
+
+  .tr-split span {
+    position: absolute;
+    top: 14px;
+    padding: 4px 7px;
+    font: 600 10px var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--ink);
+    white-space: nowrap;
+  }
+
+  .tr-split .l {
+    right: 8px;
+  }
+
+  .tr-split .r {
+    left: 8px;
+  }
+
+  /* ---- phones and narrow windows: the panel is a sheet at the foot ---- */
+  @media (max-width: 900px) {
+    .tr-panel {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 34px;
+      width: auto;
+      max-height: 62%;
+      border-inline: 0;
+    }
+
+    .tr-panel:not([data-open]) {
+      bottom: 34px;
+    }
+
+    .tr-readout {
+      flex-wrap: nowrap;
+      overflow: hidden;
+      font-size: 10.5px;
+    }
+
+    .tr-readout div {
+      flex: none;
+      padding: 8px 7px 9px;
+      gap: 4px;
+    }
+
+    .tr-readout dt {
+      font-size: 9.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .tr-readout .wide,
+    .tr-readout .narrow-hide {
+      display: none;
+    }
+
+    .tr-modes {
+      top: 10px;
+      right: 10px;
+    }
+  }
+}

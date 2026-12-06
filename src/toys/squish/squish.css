@@ -1,0 +1,13 @@
+/* Squish's live look. Imported by Live.tsx, so it loads with the live part, on
+   this toy's page only. The plate's shape and the controls' boxes are inline
+   (Plate.tsx), so the face holds the same boxes; the canvas's touch-action and
+   its visibility until the first frame are set by mount.ts. */
+@layer components {
+  .sq-frame canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+}

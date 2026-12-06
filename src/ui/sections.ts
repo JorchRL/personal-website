@@ -1,3 +1,5 @@
+import { released } from "../toys/released";
+
 // The site's sheets, numbered in one place. The sections are in the running
 // head and the title block; /cv and /work-with-me follow them, linked from the
 // pages. A sheet's number is its place among the sheets this build shows (Work
@@ -17,16 +19,15 @@ export const laterSheets = [
   { href: "/work-with-me", label: "Work with me" },
 ];
 
-// /toys is built by hand, in progress: hidden on the public site until it is
-// ready (CLAUDE.md, "Hiding /toys"). Flip TOYS_PUBLIC to true to publish it.
-const TOYS_PUBLIC = false;
+// /toys is hidden on a production deploy until at least one toy is released
+// (src/toys/released.ts; CLAUDE.md, "Releasing a toy").
 
 type Env = Record<string, string | undefined>;
 type Sheet = { href: string; label: string; no: string };
 
-/** Whether this build shows /toys: everywhere but a Vercel production deploy, until TOYS_PUBLIC is true. */
-export function toysShown(env: Env = process.env): boolean {
-  return TOYS_PUBLIC || env.VERCEL_ENV !== "production";
+/** Whether this build shows /toys: everywhere but a Vercel production deploy, where only once a toy is released. */
+export function toysShown(env: Env = process.env, list: readonly string[] = released): boolean {
+  return env.VERCEL_ENV !== "production" || list.length > 0;
 }
 
 const shown = (env: Env) => (s: { href: string }) => s.href !== "/toys" || toysShown(env);

@@ -18,8 +18,11 @@ import { buildRss } from "@/seo/rss";
 import { GET as llmsTxt } from "@/app/llms.txt/route";
 import sitemap from "@/app/sitemap";
 import ToysLayout from "@/app/toys/layout";
+import { buildLlmsTxt } from "@/seo/llms";
+import { publicToys, shownToys, toys } from "@/toys/registry";
 import { Footer } from "@/ui/Footer";
 import { Header } from "@/ui/Header";
+import { released } from "@/toys/released";
 import { sections, sheetLabel, shownSections, toysShown } from "@/ui/sections";
 
 const head = () => renderToStaticMarkup(createElement(Header)) + renderToStaticMarkup(createElement(Footer));
@@ -35,7 +38,10 @@ const notFoundDigest = (run: () => unknown) => {
 
 afterEach(() => vi.unstubAllEnvs());
 
-describe("on a production deploy, /toys", () => {
+// While no toy is released (src/toys/released.ts). Once one is, the block at the end checks that state.
+const anyReleased = released.length > 0;
+
+describe.skipIf(anyReleased)("on a production deploy with no toy released, /toys", () => {
   it("is hidden", () => {
     vi.stubEnv("VERCEL_ENV", "production");
     expect(toysShown()).toBe(false);
@@ -84,5 +90,63 @@ describe("locally and on a preview, /toys", () => {
     ]);
     expect(plateNo(0)).toBe("4.1");
     expect(notFoundDigest(layout)).toBeUndefined();
+  });
+});
+
+describe("released toys", () => {
+  const slugs = (lines: { toy: { manifest: { slug: string } } }[]) => lines.map((line) => line.toy.manifest.slug);
+  const production = { VERCEL_ENV: "production" };
+
+  it("name registered toys, never a dev-only one", () => {
+    for (const slug of released) {
+      const line = toys.find((l) => l.toy.manifest.slug === slug);
+      expect(line, slug).toBeDefined();
+      expect(line?.devOnly, slug).toBeUndefined();
+    }
+  });
+
+  it("are the only toys a production deploy shows and the machine forms list", () => {
+    expect(slugs(shownToys(production, []))).toEqual([]);
+    expect(slugs(publicToys([]))).toEqual([]);
+    expect(slugs(shownToys(production, ["ripple-tank"]))).toEqual(["ripple-tank"]);
+    expect(slugs(publicToys(["ripple-tank"]))).toEqual(["ripple-tank"]);
+    expect(slugs(shownToys(production, ["dot"]))).toEqual([]);
+    expect(toysShown(production, [])).toBe(false);
+    expect(toysShown(production, ["ripple-tank"])).toBe(true);
+  });
+
+  it("do not matter off production: every toy is shown", () => {
+    expect(slugs(shownToys({}, []))).toEqual(slugs(toys));
+    expect(slugs(shownToys({ VERCEL_ENV: "preview" }, []))).toEqual(slugs(toys));
+    expect(toysShown({ VERCEL_ENV: "preview" }, [])).toBe(true);
+  });
+
+  it("each get a line in llms.txt, under Toys", () => {
+    const text = buildLlmsTxt([], [], [], publicToys(["ripple-tank"]).map(({ toy }) => toy.manifest));
+    expect(text).toContain("## Toys");
+    expect(text).toContain("- [Ripple tank](https://jrlgs.dev/toys/ripple-tank): ");
+    expect(buildLlmsTxt([], [], [])).not.toContain("## Toys");
+  });
+});
+
+describe.runIf(anyReleased)("on a production deploy with a toy released, /toys", () => {
+  it("is shown, Sheet 03, and its pages render", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    expect(toysShown()).toBe(true);
+    expect(head()).toContain('href="/toys"');
+    expect(sheetLabel("/toys")).toBe("Sheet 03 — Toys");
+    expect(notFoundDigest(layout)).toBeUndefined();
+  });
+
+  it("is in the sitemap and llms.txt with each released toy, and no other", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+    const map = JSON.stringify(sitemap());
+    const txt = await llmsTxt().text();
+    for (const { toy } of toys) {
+      const url = `https://jrlgs.dev/toys/${toy.manifest.slug}"`;
+      const listed = released.includes(toy.manifest.slug);
+      expect(map.includes(url), toy.manifest.slug).toBe(listed);
+      expect(txt.includes(`https://jrlgs.dev/toys/${toy.manifest.slug})`), toy.manifest.slug).toBe(listed);
+    }
   });
 });

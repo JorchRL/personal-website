@@ -1,0 +1,240 @@
+/* ------------------------------------------------------------------
+   Tyre telemetry's live look. Imported by Live.tsx, so it loads with the
+   live part, on this toy's page only.
+   The frame keeps one aspect ratio per layout, so the still and the live
+   canvases fill the same box: wide from 901 px (the plan beside the
+   telemetry, traces under both), squarer from 561 px (the plan above, the
+   telemetry and traces side by side), a tall stack on a phone.
+   ------------------------------------------------------------------ */
+
+@layer components {
+  .frame.tyre {
+    aspect-ratio: 1360 / 780;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tt-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 58fr 42fr;
+    grid-template-rows: 74fr 26fr;
+    grid-template-areas:
+      "track tele"
+      "traces traces";
+  }
+
+  .tt-grid:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .tt-track,
+  .tt-tele,
+  .tt-traces {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .tt-track {
+    grid-area: track;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .tt-track:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 2px var(--accent);
+    pointer-events: none;
+  }
+
+  .tt-tele {
+    grid-area: tele;
+    border-left: 1px solid var(--rule);
+    padding: 8px 10px 6px 12px;
+  }
+
+  .tt-traces {
+    grid-area: traces;
+    border-top: 1px solid var(--rule);
+    padding: 8px 12px 4px;
+  }
+
+  .tt-grid canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .tt-track canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The lap timer and the driver: small title blocks over the plan. */
+  .tt-hud,
+  .tt-mode {
+    position: absolute;
+    top: 10px;
+    z-index: 1;
+    padding: 5px 8px;
+    font-size: 11px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    pointer-events: none;
+  }
+
+  .tt-hud {
+    left: 10px;
+  }
+
+  .tt-hud b {
+    display: inline-block;
+    min-width: 4.6em;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .tt-mode {
+    right: 10px;
+    text-align: right;
+  }
+
+  .tt-mode b {
+    font-weight: 600;
+  }
+
+  .frame.tyre[data-driver="you"] .tt-mode b {
+    color: var(--accent-ink);
+  }
+
+  .tt-hint {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    z-index: 1;
+    margin: 0;
+    font-size: 10.5px;
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  .tt-track:focus .tt-hint {
+    visibility: hidden;
+  }
+
+  /* Touch pedals and steering, on a touch screen only. */
+  .tt-pads {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .tt-hint {
+      display: none;
+    }
+
+    .tt-pads {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 1;
+      display: flex;
+      gap: 6px;
+    }
+  }
+
+  .tt-pads-gap {
+    flex: 1;
+  }
+
+  .tt-pad {
+    width: 58px;
+    height: 50px;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+
+  .tt-pad:active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .tt-pad-gas {
+    border-bottom: 3px solid var(--accent);
+  }
+
+  /* The sliders' size and the keys' look are inline (Plate.tsx), so the
+     face's hidden controls and caption keep the same box. */
+  #tyres .controls dt label {
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .frame.tyre {
+      aspect-ratio: 1 / 1.16;
+    }
+
+    .tt-grid {
+      grid-template-columns: 55fr 45fr;
+      grid-template-rows: 62fr 54fr;
+      grid-template-areas:
+        "track track"
+        "tele traces";
+    }
+
+    .tt-tele {
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .tt-traces {
+      border-left: 1px solid var(--rule);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .frame.tyre {
+      aspect-ratio: 1 / 2.3;
+    }
+
+    .tt-grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: 80fr 92fr 58fr;
+      grid-template-areas:
+        "track"
+        "tele"
+        "traces";
+    }
+
+    .tt-tele {
+      padding: 8px 6px 6px;
+    }
+
+    .tt-traces {
+      border-left: 0;
+      padding: 8px 6px 4px;
+    }
+
+    .tt-hud,
+    .tt-mode {
+      font-size: 10px;
+      padding: 4px 6px;
+    }
+  }
+}

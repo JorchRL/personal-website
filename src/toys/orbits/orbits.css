@@ -1,0 +1,1277 @@
+/* ------------------------------------------------------------------
+   Orbits: a console. The stage (a dark viewport, or the printed map)
+   with a flight strip under it, and instrument sheets beside it, filling
+   the figure's frame (its height is set inline, Stage.tsx). Everything
+   outside the viewport is the site's print: paper, ink, hairlines, mono
+   labels, one orange accent. Imported by Live.tsx, so it loads with the
+   live part, on this page only.
+   ------------------------------------------------------------------ */
+
+@layer components {
+  .ob-frame {
+    --ob-dark: #030406;
+    --ob-on-dark: #e9edef;
+    --ob-on-dark-2: rgba(233, 237, 239, 0.62);
+    --ob-glass: rgba(238, 241, 242, 0.94);
+    --ob-side: 392px;
+    --ob-strip: 58px;
+  }
+
+  /* ---------- the console ---------- */
+  .ob-console {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ob-side);
+    height: 100%;
+    background: var(--paper);
+  }
+
+  .ob-deck {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .ob-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--ob-dark);
+    color: var(--ob-on-dark);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+  }
+
+  .ob-stage:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .ob-stage.is-map {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .ob-stage picture,
+  .ob-canvas-host,
+  .ob-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .ob-canvas-host:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .ob-canvas {
+    cursor: grab;
+  }
+
+  .ob-canvas:active {
+    cursor: grabbing;
+  }
+
+  /* ---------- labels over the view ---------- */
+  .ob-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .ob-lab {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    will-change: transform;
+  }
+
+  .ob-lab > i {
+    position: relative;
+    display: block;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    flex: none;
+  }
+
+  .ob-lab > span {
+    margin-left: 7px;
+    padding: 2px 4px 1px;
+    background: rgba(238, 241, 242, 0.86);
+    letter-spacing: 0.02em;
+  }
+
+  .ob-lab:not(:has(> i)) > span {
+    margin-left: 0;
+  }
+
+  .ob-lab.on-dark {
+    color: var(--ob-on-dark);
+  }
+
+  .ob-lab.on-dark > span {
+    background: none;
+    text-shadow: 0 0 3px #000, 0 0 8px #000;
+  }
+
+  .ob-lab.body-name > span {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Glyphs, drawn with borders: currentColor is ink on the map, paper on the dark view. */
+  .g-dot > i::before {
+    content: "";
+    position: absolute;
+    inset: 3.5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .g-pro > i {
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .g-pro > i::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .g-pro > i::after,
+  .g-retro > i::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -6px;
+    width: 1.5px;
+    height: 5px;
+    margin-left: -0.75px;
+    background: currentColor;
+  }
+
+  .g-retro > i {
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .g-retro > i::before {
+    content: "×";
+    position: absolute;
+    inset: -2px 0 0;
+    text-align: center;
+    font: 600 12px/12px var(--mono);
+  }
+
+  .g-normal > i::before,
+  .g-anti > i::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+  }
+
+  .g-normal > i::before {
+    border-bottom: 11px solid currentColor;
+  }
+
+  .g-anti > i::before {
+    border-top: 11px solid currentColor;
+  }
+
+  .g-anti > i::after {
+    content: "";
+    position: absolute;
+    left: 3.5px;
+    top: 1.5px;
+    border-left: 2.5px solid transparent;
+    border-right: 2.5px solid transparent;
+    border-top: 4.5px solid var(--ob-dark);
+  }
+
+  .ob-stage.is-map .g-anti > i::after {
+    border-top-color: var(--paper);
+  }
+
+  .g-rout > i,
+  .g-rin > i,
+  .g-soi > i {
+    transform: rotate(45deg) scale(0.8);
+    border: 1.5px solid currentColor;
+  }
+
+  .g-rin > i::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: currentColor;
+  }
+
+  .g-soi > i {
+    transform: rotate(45deg) scale(0.6);
+  }
+
+  .g-target > i {
+    border: 1.5px dashed var(--accent);
+  }
+
+  .g-node > i {
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+
+  .ob-lab.on-dark.g-node > i {
+    box-shadow: 0 0 0 2px var(--ob-dark);
+  }
+
+  .g-node.sel > span {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .g-nose > i {
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+  }
+
+  .g-nose > i::before,
+  .g-nose > i::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+  }
+
+  .g-nose > i::before {
+    left: 0;
+    right: 0;
+    top: 10.25px;
+    height: 1.5px;
+    clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .g-nose > i::after {
+    top: 0;
+    bottom: 0;
+    left: 10.25px;
+    width: 1.5px;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%, 0 65%, 100% 65%, 100% 100%, 0 100%);
+  }
+
+  .g-tick > i {
+    width: 2px;
+    height: 12px;
+    margin: -12px 0 0 -1px;
+    background: currentColor;
+  }
+
+  .g-nodeline > i {
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .g-closest > i,
+  .g-ghost > i {
+    border: 1.5px dashed currentColor;
+    border-radius: 50%;
+  }
+
+  .g-ghost > i {
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-color: var(--accent);
+  }
+
+  .g-impact > i::before {
+    content: "×";
+    position: absolute;
+    inset: -4px 0 0;
+    text-align: center;
+    font: 600 16px/16px var(--mono);
+    color: var(--accent);
+  }
+
+  .g-craft > i {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    background: var(--ink);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+
+  /* The node's handles: buttons on the map, dragged along their axis. */
+  .ob-lab.handle {
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .ob-lab.handle > span {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    padding: 0;
+    font-size: 14px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  .ob-lab.handle:hover > span {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .ob-lab.hush > span {
+    visibility: hidden;
+  }
+
+  /* ---------- printed cards over the view ---------- */
+  .ob-scen {
+    position: absolute;
+    z-index: 2;
+    left: 16px;
+    top: 16px;
+    width: min(360px, calc(100% - 32px));
+    padding: 10px 12px 11px;
+    background: var(--ob-glass);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+  }
+
+  .ob-scen-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ob-cap {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .ob-scen select {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 4px;
+    font: 700 14px/1.2 var(--sans);
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    border-radius: 0;
+  }
+
+  .ob-mini {
+    padding: 3px 7px;
+    font: 10.5px/1.3 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .ob-mini:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .ob-goal {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .ob-status {
+    display: flex;
+    gap: 7px;
+    align-items: baseline;
+    margin: 7px 0 0;
+    padding-top: 7px;
+    border-top: 1px solid var(--hair);
+    font: 12px/1.35 var(--mono);
+    color: var(--ink-2);
+  }
+
+  .ob-status i {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--ink-2);
+    transform: translateY(1px);
+  }
+
+  .ob-status.done {
+    color: var(--ink);
+  }
+
+  .ob-status.done i {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .ob-hint {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  .ob-topright {
+    position: absolute;
+    z-index: 2;
+    right: 16px;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .ob-perf {
+    margin: 0;
+    font: 10.5px/1.3 var(--mono);
+    color: var(--ob-on-dark-2);
+    text-shadow: 0 0 4px #000;
+  }
+
+  .is-map .ob-perf {
+    color: var(--ink-3);
+    text-shadow: none;
+  }
+
+  .ob-seg {
+    display: inline-flex;
+    background: var(--ob-glass);
+    border: 1px solid var(--ink);
+  }
+
+  .ob-seg button {
+    padding: 6px 12px 5px;
+    font: 600 13px/1.2 var(--sans);
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-left: 1px solid var(--ink);
+  }
+
+  .ob-seg button:first-child {
+    border-left: 0;
+  }
+
+  .ob-seg button[aria-pressed="true"],
+  .ob-seg button[aria-checked="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .ob-seg kbd,
+  .ob-btn kbd {
+    margin-left: 6px;
+    font: 10px var(--mono);
+    opacity: 0.7;
+  }
+
+  .ob-seg.wide {
+    display: flex;
+    width: 100%;
+    margin: 10px 0 0;
+    background: transparent;
+  }
+
+  .ob-seg.wide button {
+    flex: 1;
+    padding: 7px 8px 6px;
+    text-align: left;
+  }
+
+  .ob-seg.wide small {
+    display: block;
+    margin-top: 2px;
+    font: 10px/1.2 var(--mono);
+    opacity: 0.75;
+  }
+
+  .ob-tele {
+    position: absolute;
+    z-index: 1;
+    left: 16px;
+    bottom: 14px;
+    display: flex;
+    gap: 22px;
+    margin: 0;
+    padding: 7px 10px 8px;
+    pointer-events: none;
+    background: rgba(3, 4, 6, 0.62);
+  }
+
+  .is-map .ob-tele {
+    background: var(--ob-glass);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  .ob-tele dt {
+    font: 10px/1.2 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ob-on-dark-2);
+  }
+
+  .is-map .ob-tele dt {
+    color: var(--ink-3);
+  }
+
+  .ob-tele dd {
+    margin: 3px 0 0;
+    font: 15px/1.1 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ob-tele dd.big {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .ob-maphint {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    margin: 0;
+    font: 10.5px/1.3 var(--mono);
+    color: var(--ink-3);
+  }
+
+  /* ---------- touch controls (coarse pointers) ---------- */
+  .ob-touch {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .ob-touch {
+      position: absolute;
+      z-index: 2;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .ob-maphint {
+      display: none;
+    }
+  }
+
+  .ob-pad {
+    position: relative;
+    width: 104px;
+    height: 104px;
+    border: 1px solid rgba(233, 237, 239, 0.5);
+    background: rgba(3, 4, 6, 0.35);
+    touch-action: none;
+  }
+
+  .ob-pad::before,
+  .ob-pad::after {
+    content: "";
+    position: absolute;
+    background: rgba(233, 237, 239, 0.25);
+  }
+
+  .ob-pad::before {
+    left: 50%;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+  }
+
+  .ob-pad::after {
+    top: 50%;
+    left: 8px;
+    right: 8px;
+    height: 1px;
+  }
+
+  .ob-pad i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    background: var(--ob-glass);
+    border: 1px solid var(--ink);
+  }
+
+  .ob-roll {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    color: var(--ink);
+    background: var(--ob-glass);
+    border: 1px solid var(--ink);
+  }
+
+  /* ---------- the flight strip ---------- */
+  .ob-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    min-height: var(--ob-strip);
+    border-top: 1px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .ob-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-right: 1px solid var(--hair);
+  }
+
+  .ob-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 6px 11px 5px;
+    font: 600 13px/1.1 var(--sans);
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink);
+    white-space: nowrap;
+  }
+
+  .ob-btn.sq {
+    min-width: 34px;
+    padding: 6px 6px 5px;
+    font-family: var(--mono);
+    font-weight: 400;
+  }
+
+  .ob-btn.primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .ob-btn:hover:not(:disabled),
+  .ob-chip:hover:not(:disabled),
+  .ob-hold:hover:not(:disabled),
+  .ob-seg button:hover:not(:disabled),
+  .ob-switch:hover:not(:disabled) i {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  .ob-btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .ob-console button:disabled,
+  .ob-console select:disabled,
+  .ob-console input:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .ob-warp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 86px;
+    font-family: var(--mono);
+    line-height: 1.1;
+  }
+
+  .ob-warp b {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .ob-warp small {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .ob-throttle input {
+    width: 120px;
+    accent-color: var(--ink);
+  }
+
+  .ob-throttle output {
+    min-width: 3.2em;
+    font: 13px var(--mono);
+    text-align: right;
+  }
+
+  .ob-holds {
+    flex: 1;
+    gap: 0;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .ob-hold {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 50px;
+    height: 100%;
+    min-height: var(--ob-strip);
+    padding: 6px 6px 5px;
+    font: 9.5px/1.1 var(--mono);
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--hair);
+    white-space: nowrap;
+  }
+
+  .ob-hold[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .ob-hold i {
+    position: relative;
+    display: block;
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Hold glyphs reuse the label glyph shapes. */
+  .ob-hold.h-stability i {
+    border: 1.5px solid currentColor;
+  }
+
+  .ob-hold.h-prograde i,
+  .ob-hold.h-retrograde i {
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .ob-hold.h-prograde i::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .ob-hold.h-retrograde i::before {
+    content: "×";
+    position: absolute;
+    inset: -2px 0 0;
+    text-align: center;
+    font: 600 12px/12px var(--mono);
+  }
+
+  .ob-hold.h-normal i::before,
+  .ob-hold.h-antinormal i::before {
+    content: "";
+    position: absolute;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+  }
+
+  .ob-hold.h-normal i::before {
+    border-bottom: 11px solid currentColor;
+  }
+
+  .ob-hold.h-antinormal i::before {
+    border-top: 11px solid currentColor;
+  }
+
+  .ob-hold.h-radialOut i,
+  .ob-hold.h-radialIn i {
+    transform: rotate(45deg) scale(0.8);
+    border: 1.5px solid currentColor;
+  }
+
+  .ob-hold.h-radialIn i::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: currentColor;
+  }
+
+  .ob-hold.h-target i,
+  .ob-hold.h-relRetrograde i {
+    border: 1.5px dashed currentColor;
+  }
+
+  .ob-hold.h-relRetrograde i::before {
+    content: "×";
+    position: absolute;
+    inset: -2px 0 0;
+    text-align: center;
+    font: 600 11px/12px var(--mono);
+  }
+
+  .ob-hold.h-node i {
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .ob-exec {
+    border-right: 0;
+  }
+
+  /* ---------- the sheets ---------- */
+  .ob-sheets {
+    min-height: 0;
+    overflow-y: auto;
+    border-left: 1px solid var(--ink);
+    background: var(--paper);
+    scrollbar-width: thin;
+  }
+
+  .ob-sheet {
+    padding: 12px 16px 16px;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .ob-sheet-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .ob-no {
+    font: 11px var(--mono);
+    color: var(--ink-3);
+  }
+
+  .ob-sheet h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: -0.005em;
+  }
+
+  .ob-meta {
+    margin-left: auto;
+    max-width: 55%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 10.5px var(--mono);
+    color: var(--ink-3);
+  }
+
+  .ob-table,
+  .ob-keys {
+    margin: 0;
+  }
+
+  .ob-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0 3px;
+    border-top: 1px solid var(--hair);
+  }
+
+  .ob-row dt {
+    font: 10.5px/1.5 var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+  }
+
+  .ob-row dd {
+    margin: 0;
+    text-align: right;
+    font: 13px/1.4 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ob-row dd small {
+    display: block;
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+
+  .ob-keys .ob-row dd {
+    font-size: 11px;
+    color: var(--ink-2);
+    max-width: 62%;
+  }
+
+  .ob-keys .ob-row dt {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .ob-bar {
+    height: 6px;
+    margin: 2px 0 8px;
+    border: 1px solid var(--ink);
+  }
+
+  .ob-bar i {
+    display: block;
+    height: 100%;
+    background: var(--ink);
+  }
+
+  .ob-node-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 8px;
+  }
+
+  .ob-chip {
+    padding: 5px 8px 4px;
+    font: 11px/1.2 var(--mono);
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink);
+  }
+
+  .ob-chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .ob-dv {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .ob-axis {
+    flex: 1;
+    font: 10.5px var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+  }
+
+  .ob-dv .ob-btn.sq {
+    min-width: 32px;
+    min-height: 28px;
+    padding: 3px 4px 2px;
+    font-size: 11px;
+  }
+
+  .ob-dv input {
+    width: 76px;
+    padding: 4px 6px;
+    font: 13px var(--mono);
+    text-align: right;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+  }
+
+  .ob-dv output {
+    min-width: 76px;
+    text-align: center;
+    font: 12px var(--mono);
+  }
+
+  .ob-note {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .ob-graph {
+    display: block;
+    width: 100%;
+    height: 116px;
+    border: 1px solid var(--hair);
+  }
+
+  .ob-graph.tall {
+    height: 156px;
+  }
+
+  .ob-switches {
+    display: flex;
+    flex-direction: column;
+    margin-top: 6px;
+  }
+
+  .ob-switch {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 0 5px;
+    font: 600 13px/1.2 var(--sans);
+    text-align: left;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .ob-switch i {
+    position: relative;
+    flex: none;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid var(--ink);
+  }
+
+  .ob-switch[aria-checked="true"] i::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: var(--ink);
+  }
+
+  .ob-switch small {
+    margin-left: auto;
+    font: 10.5px var(--mono);
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+
+  .ob-slider {
+    display: grid;
+    grid-template-columns: 8.5em minmax(0, 1fr) 3.6em;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border-top: 1px solid var(--hair);
+    font: 11px var(--mono);
+    color: var(--ink-2);
+  }
+
+  .ob-slider input {
+    accent-color: var(--ink);
+    width: 100%;
+  }
+
+  .ob-slider output {
+    text-align: right;
+    color: var(--ink);
+  }
+
+  .ob-maths {
+    font-size: 13px;
+  }
+
+  .ob-eq-name {
+    margin: 10px 0 2px;
+    font: 10.5px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .ob-eq-name:first-child {
+    margin-top: 0;
+  }
+
+  .ob-eq {
+    margin: 0;
+    padding: 6px 8px;
+    font: 12px/1.6 var(--mono);
+    background: var(--paper-2);
+    overflow-x: auto;
+  }
+
+  .ob-eq b {
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .ob-log {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 11.5px/1.45 var(--mono);
+    color: var(--ink-2);
+  }
+
+  .ob-log li {
+    padding: 3px 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .ob-console :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- tablet and phone: stage on top, sheets below ---------- */
+  /* Tablet and phone: the view keeps the face's box (a screen tall, the
+     frame's inline height), and the console's other parts follow the
+     figure's caption, as a plate's controls do: the strip, then the sheets.
+     The frame, the console and the deck lay out no box of their own
+     (display: contents), so the view, the strip and the sheets are items of
+     the figure's grid, put in that order; nothing above the caption moves
+     when the live part mounts. */
+  @media (max-width: 1100px) {
+    .plate:has(> .ob-frame) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .plate:has(> .ob-frame) > .plate-head {
+      order: 0;
+    }
+
+    .frame.ob-frame,
+    .ob-console,
+    .ob-deck {
+      display: contents;
+    }
+
+    .ob-stage {
+      order: 1;
+      flex: none;
+      height: max(600px, 100svh);
+      border-top: 2px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .plate:has(> .ob-frame) > figcaption {
+      order: 2;
+    }
+
+    .ob-strip {
+      order: 3;
+      margin-top: 18px;
+      border-top: 1px solid var(--ink);
+    }
+
+    .ob-sheets {
+      order: 4;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      overflow: visible;
+      border-left: 0;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .ob-sheet:nth-child(odd) {
+      border-right: 1px solid var(--ink);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .ob-scen {
+      left: 10px;
+      top: 10px;
+      width: calc(100% - 20px);
+      padding: 8px 10px 9px;
+    }
+
+    .ob-hint {
+      display: none;
+    }
+
+    .ob-goal {
+      font-size: 13px;
+    }
+
+    .ob-topright {
+      top: 166px;
+      right: 10px;
+    }
+
+    .ob-perf {
+      max-width: 140px;
+      text-align: right;
+    }
+
+    .ob-tele {
+      left: 10px;
+      bottom: 10px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 6px 8px 7px;
+    }
+
+    .ob-tele dd {
+      font-size: 13px;
+    }
+
+    .ob-tele dd.big {
+      font-size: 19px;
+    }
+
+    .ob-sheets {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ob-sheet:nth-child(odd) {
+      border-right: 0;
+    }
+
+    .ob-group {
+      padding: 6px 8px;
+    }
+
+    .ob-throttle {
+      flex: 1;
+    }
+
+    .ob-throttle input {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+    }
+
+    .ob-holds {
+      flex-basis: 100%;
+      border-top: 1px solid var(--hair);
+      border-right: 0;
+    }
+
+    .ob-exec {
+      flex: 1;
+      justify-content: flex-end;
+    }
+  }
+}

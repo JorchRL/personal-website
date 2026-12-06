@@ -7,7 +7,9 @@ import { fanArtLabel, knownYear, materialsLines, mediumLabel, offersEnquiry, pap
 import type { PostMeta } from "@/content/posts";
 import type { WorkMeta } from "@/content/work";
 import { stripTodos } from "@/content/todos";
-import { absoluteUrl, ART_PATH, artPath, postPath, workPath } from "./urls";
+import { absoluteUrl, ART_PATH, artPath, postPath, TOYS_PATH, toyPath, workPath } from "./urls";
+
+type ToyMeta = { slug: string; title: string; description: string };
 
 function entry(title: string, url: string, description: string): string {
   const note = stripTodos(description);
@@ -28,7 +30,8 @@ function paintingLine(p: Painting): string {
     .join(" ");
 }
 
-export function buildLlmsTxt(posts: PostMeta[], work: WorkMeta[], art: Painting[]): string {
+/** `toys`: the published toys (none until /toys is public); their pages have no markdown twin. */
+export function buildLlmsTxt(posts: PostMeta[], work: WorkMeta[], art: Painting[], toys: ToyMeta[] = []): string {
   return [
     `# ${site.name}`,
     "",
@@ -51,6 +54,16 @@ export function buildLlmsTxt(posts: PostMeta[], work: WorkMeta[], art: Painting[
       entry(stripTodos(p.title) || p.slug, `${absoluteUrl(artPath(p.slug))}.md`, paintingLine(p)),
     ),
     "",
+    ...(toys.length
+      ? [
+          "## Toys",
+          "",
+          `Small interactive programs, each running on its own page (index: ${absoluteUrl(TOYS_PATH)}).`,
+          "",
+          ...toys.map((t) => entry(t.title, absoluteUrl(toyPath(t.slug)), t.description)),
+          "",
+        ]
+      : []),
     "## Pages",
     "",
     `- [About](${absoluteUrl("/about")}.md): who he is, the roles he fits at a game studio, his skills with when and where he used each, and how to hire him.`,

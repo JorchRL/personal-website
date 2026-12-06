@@ -1,0 +1,620 @@
+/* ------------------------------------------------------------------
+   Cloth: a studio stage filling the figure's frame (its height is set
+   inline, Stage.tsx), the control panel on the right, the readouts set as
+   a title block along its foot. Technical print: paper, ink, hairlines,
+   mono labels, the accent only for marks and focus. Imported by Live.tsx,
+   so it loads with the live part, on this page only.
+   ------------------------------------------------------------------ */
+
+@layer components {
+  .cl-live,
+  .cl-live picture,
+  .cl-canvas-host,
+  .cl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .cl-canvas-host:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .cl-canvas {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    outline: none;
+  }
+
+  .cl-canvas[data-dragging="grab"] {
+    cursor: grabbing;
+  }
+
+  .cl-canvas[data-tool="pin"],
+  .cl-canvas[data-tool="cut"],
+  .cl-canvas[data-tool="throw"] {
+    cursor: crosshair;
+  }
+
+  .cl-canvas:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  /* The keyboard's stand-in for the pointer. */
+  .cl-reticle {
+    position: absolute;
+    left: -15px;
+    top: -15px;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .cl-reticle[hidden] {
+    display: none;
+  }
+
+  .cl-reticle::before,
+  .cl-reticle::after {
+    content: "";
+    position: absolute;
+    background: var(--accent);
+  }
+
+  .cl-reticle::before {
+    left: 50%;
+    top: -7px;
+    bottom: -7px;
+    width: 1.5px;
+    margin-left: -0.75px;
+  }
+
+  .cl-reticle::after {
+    top: 50%;
+    left: -7px;
+    right: -7px;
+    height: 1.5px;
+    margin-top: -0.75px;
+  }
+
+  .cl-reticle[data-active="true"] {
+    background: rgba(255, 63, 15, 0.18);
+  }
+
+  /* The panel and the readouts, over the stage. */
+  .cl-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+
+  .cl-ui > * {
+    pointer-events: auto;
+  }
+
+  .cl-ui :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .cl-panel-toggle {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    height: 32px;
+    padding: 0 12px;
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    cursor: pointer;
+  }
+
+  .cl-panel-toggle::after {
+    content: " +";
+  }
+
+  .cl-panel-toggle[aria-expanded="true"]::after {
+    content: " −";
+  }
+
+  .cl-panel {
+    position: absolute;
+    top: 56px;
+    right: 16px;
+    bottom: 86px;
+    width: 316px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: rgba(238, 241, 242, 0.95);
+    border: 1px solid var(--rule);
+  }
+
+  .cl-panel[hidden] {
+    display: none;
+  }
+
+  .cl-sec {
+    padding: 12px 14px 14px;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .cl-sec > summary {
+    list-style: none;
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .cl-sec > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .cl-sec > summary::after {
+    content: "+";
+    color: var(--ink-3);
+  }
+
+  .cl-sec[open] > summary {
+    margin-bottom: 8px;
+  }
+
+  .cl-sec[open] > summary::after {
+    content: "−";
+  }
+
+  .cl-legend,
+  .cl-choice legend {
+    margin: 0 0 8px;
+    padding: 0;
+    font: 600 11px/1.2 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .cl-legend:not(:first-child) {
+    margin-top: 12px;
+  }
+
+  .cl-hint {
+    margin: 8px 0 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  .cl-choice {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .cl-choice > div {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--rule);
+  }
+
+  .cl-choice label {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 8px;
+    cursor: pointer;
+    border-right: 1px solid var(--hair);
+    white-space: nowrap;
+  }
+
+  .cl-choice label:last-child {
+    border-right: 0;
+  }
+
+  .cl-choice input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .cl-choice label.on {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .cl-choice label:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .cl-choice kbd {
+    font: inherit;
+    font-size: 10px;
+    color: var(--ink-3);
+  }
+
+  .cl-choice label.on kbd {
+    color: #aeb4bb;
+  }
+
+  .cl-choice:disabled label {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .cl-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .cl-btn {
+    height: 30px;
+    padding: 0 12px;
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--rule);
+    cursor: pointer;
+  }
+
+  .cl-btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .cl-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .cl-ctl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 2px 10px;
+    padding: 6px 0;
+  }
+
+  .cl-ctl label {
+    color: var(--ink-2);
+  }
+
+  .cl-ctl output {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .cl-ctl input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 18px;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  .cl-ctl input[type="range"]::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(90deg, var(--ink) var(--f, 0%), rgba(11, 12, 14, 0.18) var(--f, 0%));
+  }
+
+  .cl-ctl input[type="range"]::-moz-range-track {
+    height: 2px;
+    background: rgba(11, 12, 14, 0.18);
+  }
+
+  .cl-ctl input[type="range"]::-moz-range-progress {
+    height: 2px;
+    background: var(--ink);
+  }
+
+  .cl-ctl input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -5px;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+  }
+
+  .cl-ctl input[type="range"]::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 0;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+  }
+
+  .cl-ctl input[type="range"]:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .cl-toggles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .cl-toggle {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 30px;
+    padding: 0 8px;
+    font: 11px/1.1 var(--mono);
+    text-align: left;
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--hair);
+    cursor: pointer;
+  }
+
+  .cl-toggle i {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--ink-3);
+  }
+
+  .cl-toggle[aria-checked="true"] {
+    color: var(--ink);
+    border-color: var(--rule);
+  }
+
+  .cl-toggle[aria-checked="true"] i {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .cl-toggle small {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--ink-3);
+  }
+
+  .cl-toggle:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .cl-keys {
+    margin: 0;
+    padding: 12px 14px 14px;
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  /* The readouts: a title block along the stage's foot. */
+  .cl-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: stretch;
+    background: rgba(238, 241, 242, 0.94);
+    border-top: 1px solid var(--rule);
+  }
+
+  .cl-instruments {
+    display: flex;
+    flex: 1 1 auto;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .cl-instruments > div {
+    padding: 9px 14px 10px;
+    border-right: 1px solid var(--hair);
+    min-width: 0;
+  }
+
+  .cl-instruments dt {
+    margin: 0 0 4px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .cl-instruments dd {
+    margin: 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .cl-instruments small {
+    font-size: 10px;
+    color: var(--ink-3);
+  }
+
+  .cl-strain dd {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cl-bar {
+    position: relative;
+    display: inline-block;
+    width: 64px;
+    height: 5px;
+    background: rgba(11, 12, 14, 0.12);
+  }
+
+  .cl-bar i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: var(--ink);
+  }
+
+  .cl-bar b {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--accent);
+  }
+
+  .cl-energy dd {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 26px;
+  }
+
+  /* Each readout keeps the width its live values take, from the first
+     frame, so nothing in the foot moves as the numbers arrive. */
+  @media (min-width: 701px) {
+    .cl-instruments > div:nth-child(1),
+    .cl-instruments > div:nth-child(2) {
+      min-width: 86px;
+    }
+    .cl-instruments > div:nth-child(3) {
+      min-width: 122px;
+    }
+    .cl-instruments > div:nth-child(4) {
+      min-width: 102px;
+    }
+    .cl-instruments > div:nth-child(5) {
+      min-width: 192px;
+    }
+    .cl-instruments > div:nth-child(6) {
+      min-width: 134px;
+    }
+    .cl-instruments > div:nth-child(7) {
+      min-width: 196px;
+    }
+    .cl-instruments > div:nth-child(8) {
+      min-width: 150px;
+    }
+  }
+
+  .cl-spark {
+    display: block;
+    overflow: visible;
+  }
+
+  .cl-spark polyline {
+    fill: none;
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cl-spark .total {
+    stroke: var(--ink);
+  }
+
+  .cl-spark .kinetic {
+    stroke: var(--accent);
+    stroke-width: 1;
+  }
+
+  .cl-status {
+    flex: 0 1 180px;
+    text-align: right;
+    margin: 0 0 0 auto;
+    align-self: center;
+    padding: 0 16px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 22em;
+  }
+
+  /* The eight readouts and the status need about 1250 px of stage; the
+     page's column is the screen less 80 px, so below 1340 px two readouts
+     and the status give way (at 1100 to 1340 px they ran past the stage). */
+  @media (max-width: 1340px) {
+    .cl-instruments > div:nth-child(4),
+    .cl-instruments > div:nth-child(5) {
+      display: none;
+    }
+    .cl-status {
+      display: none;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .cl-panel-toggle {
+      top: 10px;
+      right: 10px;
+    }
+
+    .cl-panel {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: auto;
+      max-height: 64%;
+      z-index: 2;
+      border-left: 0;
+      border-right: 0;
+      border-bottom: 0;
+    }
+
+    /* Two columns, two rows from the start. */
+    .cl-instruments {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cl-instruments > div {
+      padding: 6px 10px 7px;
+      overflow: hidden;
+    }
+
+    .cl-spark {
+      width: 72px;
+    }
+
+    .cl-instruments > div:nth-child(2),
+    .cl-instruments > div:nth-child(8) {
+      display: none;
+    }
+
+    .cl-instruments dd {
+      font-size: 12px;
+    }
+
+    .cl-bar {
+      width: 40px;
+    }
+  }
+}

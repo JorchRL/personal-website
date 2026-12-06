@@ -1,0 +1,13 @@
+/* Netcode lab: what the face needs that inline styles cannot hold (media
+   queries). Loaded on every toy page, so all of it is under .netlab. */
+@layer components {
+  .netlab .nl-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 22px; }
+  .netlab .lg-scale { margin-left: auto; }
+  .netlab .nl-range input { height: 20px; }
+  @media (pointer: coarse) { .netlab .nl-range input { height: 32px; } }
+  @media (scripting: none) { .netlab .nl-fire { visibility: hidden; } }
+  @media (max-width: 700px) {
+    .netlab .nl-views { grid-template-columns: minmax(0, 1fr); }
+    .netlab .lg-scale { margin-left: 0; }
+  }
+}

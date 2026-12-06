@@ -13,6 +13,11 @@
 //                              deploy, src/content/drafts.ts). With
 //                              STRICT_DRAFTS=1 the gate fails while any draft
 //                              exists.
+//                              The toys' words (content/toys.ts): their TODOs
+//                              count only once a toy is released
+//                              (src/toys/released.ts), so the unreleased
+//                              section never holds up a deploy, and releasing
+//                              the first toy does until they are written.
 //
 // Options for tests: --root <dir> (default: the repo), --out <file>.
 
@@ -21,6 +26,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { draftsBuilt, draftsFailBuild, isDraftSource } from "../src/content/drafts.ts";
 import { findTodos } from "../src/content/todos.ts";
+import { released } from "../src/toys/released.ts";
 
 const { values: args } = parseArgs({
   options: {
@@ -34,6 +40,8 @@ const root = path.resolve(args.root);
 const drafts = draftPosts(path.join(root, "content/blog"));
 // A draft that is not built leaves no TODO on the site.
 const skip = draftsBuilt(process.env) ? new Set() : new Set(drafts);
+// With no toy released, /toys leaves no TODO on the public site.
+if (released.length === 0) skip.add(path.join("content", "toys.ts"));
 const todos = collect(path.join(root, "content")).filter((t) => !skip.has(t.file));
 
 if (args.gate) {

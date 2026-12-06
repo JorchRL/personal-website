@@ -1,0 +1,432 @@
+/* ------------------------------------------------------------------
+   The walker's stage: the scene filling the figure's frame (its height is
+   set inline, Stage.tsx), and the print pieces laid on it like labels on a
+   photograph: the controls panel (right), the gait diagram (bottom left),
+   the dock (bottom right). Imported by Live.tsx, so it loads with the live
+   part, on this page only; every class starts with wk-.
+   ------------------------------------------------------------------ */
+
+@layer components {
+  .wk-stage {
+    color: var(--ink);
+  }
+
+  .wk-live,
+  .wk-canvas-host,
+  .wk-canvas-host canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .wk-canvas-host:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .wk-canvas-host canvas {
+    touch-action: none;
+    cursor: crosshair;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .wk-canvas-host:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .wk-grabbing .wk-canvas-host canvas {
+    cursor: grabbing !important;
+  }
+
+  /* ---------- the overlay: controls, chart, dock ---------- */
+  .wk-ui {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+
+  .wk-ui > * {
+    pointer-events: auto;
+  }
+
+  .wk-dock {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .wk-btn,
+  .wk-chip,
+  .wk-seg-options button {
+    font: inherit;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    padding: 7px 9px;
+    cursor: pointer;
+  }
+
+  .wk-btn:hover:not(:disabled),
+  .wk-chip:hover:not(:disabled),
+  .wk-seg-options button:hover:not(:disabled) {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .wk-btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .wk-btn[aria-expanded]::after {
+    content: " +";
+  }
+
+  .wk-btn[aria-expanded="true"]::after {
+    content: " −";
+  }
+
+  .wk-btn:disabled,
+  .wk-chip:disabled,
+  .wk-seg-options button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .wk-ui :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* The panel: a printed sheet over the right of the scene. */
+  .wk-panel {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    bottom: 64px;
+    width: 344px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 14px 12px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top-width: 2px;
+    color: var(--ink);
+    scrollbar-width: thin;
+  }
+
+  .wk-panel[hidden],
+  .wk-chart[hidden] {
+    display: none;
+  }
+
+  .wk-readout {
+    padding: 10px 0 9px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .wk-readout p {
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  .wk-status {
+    color: var(--ink);
+  }
+
+  .wk-perf {
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wk-group {
+    padding: 10px 0 8px;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .wk-label {
+    margin: 0 0 8px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .wk-chips,
+  .wk-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .wk-chip {
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 11px;
+    padding: 5px 8px 5px 7px;
+  }
+
+  .wk-chip::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border: 1px solid var(--ink);
+    vertical-align: 0;
+  }
+
+  .wk-chip[aria-pressed="true"]::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .wk-seg {
+    display: grid;
+    grid-template-columns: 7.5ch 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+  }
+
+  .wk-seg-label,
+  .wk-ctl label {
+    color: var(--ink-2);
+  }
+
+  .wk-seg-options {
+    display: flex;
+  }
+
+  .wk-seg-options button {
+    flex: 1;
+    padding: 5px 4px;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 11px;
+  }
+
+  .wk-seg-options button + button {
+    border-left-width: 0;
+  }
+
+  .wk-seg-options button[aria-checked="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .wk-ctl {
+    display: grid;
+    grid-template-columns: 12ch 1fr 8.5ch;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
+  .wk-ctl output {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wk-note {
+    grid-column: 2 / -1;
+    margin-top: -4px;
+    color: var(--accent-ink);
+    font-size: 10px;
+  }
+
+  .wk-ctl input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .wk-ctl input[type="range"]::-webkit-slider-runnable-track {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) var(--f, 0%), var(--ink) var(--f, 0%));
+  }
+
+  .wk-ctl input[type="range"]::-moz-range-track {
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .wk-ctl input[type="range"]::-moz-range-progress {
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .wk-ctl input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 8px;
+    height: 14px;
+    margin-top: -7px;
+    background: var(--ink);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .wk-ctl input[type="range"]::-moz-range-thumb {
+    width: 8px;
+    height: 14px;
+    background: var(--ink);
+    border: 0;
+    border-radius: 0;
+  }
+
+  .wk-fact {
+    margin: 6px 0 0;
+    color: var(--ink-2);
+  }
+
+  .wk-fact b {
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wk-keys {
+    margin: 10px 0 0;
+    display: grid;
+    gap: 3px;
+    font-size: 10.5px;
+  }
+
+  .wk-keys div {
+    display: grid;
+    grid-template-columns: 15ch 1fr;
+    gap: 8px;
+  }
+
+  .wk-keys dt {
+    color: var(--ink);
+  }
+
+  .wk-keys dd {
+    margin: 0;
+    color: var(--ink-3);
+  }
+
+  /* The gait diagram: a strip of paper, bottom left. */
+  .wk-chart {
+    position: absolute;
+    left: 40px;
+    bottom: 20px;
+    width: min(470px, calc(100% - 420px));
+    margin: 0;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+
+  .wk-chart figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 8px 4px;
+    border-bottom: 1px solid var(--hair);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+
+  .wk-chart figcaption span:first-child {
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+
+  .wk-chart canvas {
+    display: block;
+    width: 100%;
+    height: 130px;
+  }
+
+  /* The touch stick: a square pad with crosshairs, bottom left. */
+  .wk-stick {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    width: 104px;
+    height: 104px;
+    border: 1px solid rgba(238, 241, 242, 0.7);
+    background:
+      linear-gradient(rgba(238, 241, 242, 0.35), rgba(238, 241, 242, 0.35)) center / 1px 100% no-repeat,
+      linear-gradient(rgba(238, 241, 242, 0.35), rgba(238, 241, 242, 0.35)) center / 100% 1px no-repeat,
+      rgba(11, 12, 14, 0.25);
+    touch-action: none;
+    display: grid;
+    place-items: center;
+  }
+
+  .wk-stick span {
+    width: 26px;
+    height: 26px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+  }
+
+  .wk-stick[data-disabled] {
+    opacity: 0.5;
+  }
+
+  /* Between phone and desktop: the panel narrower, closed until asked for. */
+  @media (max-width: 1100px) {
+    .wk-chart {
+      width: min(420px, calc(100% - 80px));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .wk-dock {
+      right: 12px;
+      bottom: 12px;
+      z-index: 5;
+    }
+
+    .wk-chart {
+      left: 12px;
+      right: 12px;
+      width: auto;
+      bottom: 132px;
+    }
+
+    .wk-chart canvas {
+      height: 88px;
+    }
+
+    .wk-panel {
+      top: 34%;
+      left: 0;
+      right: 0;
+      bottom: 58px;
+      width: auto;
+      z-index: 4;
+      border-width: 2px 0 1px;
+      padding-bottom: 12px;
+    }
+
+    .wk-stick {
+      left: 12px;
+      bottom: 12px;
+    }
+  }
+}
