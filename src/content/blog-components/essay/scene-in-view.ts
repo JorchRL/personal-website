@@ -3,16 +3,19 @@
  * steps aside (essay.css) while a figure of the text's own is in the middle.
  */
 export function stepAsideForFigures() {
+  const panel = document.querySelector(".essay-panel");
+  if (panel?.hasAttribute("data-drawer")) return panel.removeAttribute("data-aside"); // a drawer needs no stepping aside
   const line = window.innerHeight * 0.6;
   const reading = [...document.querySelectorAll(".essay-widget")].some((figure) => {
     const { top, bottom } = figure.getBoundingClientRect();
     return top < line && bottom > line;
   });
-  document.querySelector(".essay-panel")?.toggleAttribute("data-aside", reading);
+  panel?.toggleAttribute("data-aside", reading);
 }
 
 /** Draws the eye to the panel: something in the text just changed it. */
 export function pointAtPanel() {
+  document.querySelector(".essay-panel[data-drawer]")?.setAttribute("data-open", "");
   document
     .querySelector(".essay-tank-plate")
     ?.animate([{ boxShadow: "0 0 0 4px var(--accent)" }, { boxShadow: "0 0 0 4px transparent" }], {

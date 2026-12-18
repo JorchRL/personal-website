@@ -12,7 +12,7 @@ draft: false
 
 <Essay first="opening">
 
-This is a watercolor simulator that runs in the browser. It simulates real brush, water and pigment dynamics.
+This is a watercolor simulator that runs in the browser. It simulates real brush, water and pigment dynamics. You can [paint with it here](/apps/watercolor).
 
 I've been painting in watercolor since August 2026. Part of its charm is just letting the colors mix on the paper, and most painting apps lose that, because they don't simulate real pigment. I wasn't aware of any software that worked like this, and I thought it would be a really good challenge.
 
@@ -24,7 +24,7 @@ I work in "sprints", where I have agents research and propose a potential soluti
 
 Without real engineering supervision, a small mistake gets a patch, then the patch needs another patch, and the whole thing snowballs. It happened here with the dried paint, and with the performance as well. Both stories are below.
 
-You can try out the simulation. The lines marked <Try scene="core" view="surfaceWaterMm">like this</Try> act on the interactive display beside the text (above it on a phone).
+You can try out the simulation. The lines marked <Try scene="core" view="surfaceWaterMm">like this</Try> act on the interactive display beside the text (in a drawer at the bottom, on a phone).
 
 ## The architecture
 
@@ -205,7 +205,7 @@ The same model bends the hairs of any brush, finds where they touch the paper an
 
 <Scene name="grains" />
 
-These are four paints, with the same wash, already dry. <Try closer={3}>Look closer</Try>: the ultramarine dries grainy, and the quinacridone almost flat. Painters call it "granulation".
+These are four paints, one stroke each, already dry. <Try closer={3}>Look closer</Try>: the ultramarine dries grainy, and the quinacridone almost flat. Painters call it "granulation".
 
 Part of it is the paper, with its hills and pits. As the wash dries, the hilltops come out of the water first, and the edge of the water drags the loose grains down into the pits.
 

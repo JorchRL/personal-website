@@ -56,6 +56,7 @@ const nextConfig: NextConfig = {
       afterFiles: [
         // The watercolor simulator, a static build in public/apps/watercolor/ (scripts/watercolor-app.sh).
         { source: "/apps/watercolor", destination: "/apps/watercolor/index.html" },
+        { source: "/apps/watercolor/play", destination: "/apps/watercolor/play.html" },
         { source: "/blog/:slug.md", destination: "/md/blog/:slug" },
         { source: "/work/:slug.md", destination: "/md/work/:slug" },
         { source: "/art/:slug.md", destination: "/md/art/:slug" },

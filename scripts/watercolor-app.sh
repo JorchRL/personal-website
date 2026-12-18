@@ -16,3 +16,9 @@ cp -R "$OUT/.essay/assets/." "$OUT/assets/" && cp "$OUT"/.essay/*.html "$OUT/" &
 sed -i.bak -e "s#href=\"icon#href=\"${BASE}icon#g" \
   -e "s#content=\"card.jpg\"#content=\"https://jrlgs.dev${BASE}card.jpg\"#" "$OUT/index.html"
 rm "$OUT/index.html.bak"
+# On a phone or a tablet the desk doesn't fit: the play page opens instead
+# (play.html, the simulator's small client), unless the address asks for ?desk.
+if [ -f "$OUT/play.html" ]; then
+  sed -i.bak "s#<head>#<head><script>if(matchMedia('(max-width: 820px), (pointer: coarse)').matches\&\&location.search.indexOf('desk')<0)location.replace('${BASE}play')</script>#" "$OUT/index.html"
+  rm "$OUT/index.html.bak"
+fi

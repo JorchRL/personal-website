@@ -1,9 +1,10 @@
 // What every interactive essay shares: its contents, the text beside its pinned
-// panel (above it on a narrow screen), a decision, and a contract.
+// panel (a drawer along the bottom on a narrow screen), a decision, and a contract.
 // Server-rendered: every word is in the HTML.
 
 import type { ReactNode } from "react";
 import Contents from "./Contents";
+import Drawer from "./Drawer";
 import { contentsOf } from "./headings";
 import "./essay.css";
 
@@ -12,6 +13,7 @@ export function EssayLayout({ label, panel, children }: { label: string; panel: 
     <div className="essay">
       <Contents parts={contentsOf(children)} />
       <aside className="essay-panel" aria-label={label}>
+        <Drawer label={label} />
         {panel}
       </aside>
       <div className="essay-text">{children}</div>
@@ -28,7 +30,7 @@ export function SceneCue({ name, title, button }: { name: string; title: string;
     <div className="essay-scene" data-essay-scene={name}>
       <p>
         On the display <span className="essay-scene-beside">to the right</span>
-        <span className="essay-scene-above">above</span>: <b>{title}</b>
+        <span className="essay-scene-above">below</span>: <b>{title}</b>
       </p>
       {button}
     </div>
