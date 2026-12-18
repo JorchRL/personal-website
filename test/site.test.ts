@@ -11,9 +11,9 @@ describe("site constants", () => {
     expect(site.role).toBe("Software engineer.");
     // The link previews' line: the role, the proof line's last sentence, what he is open to.
     expect(site.intro).toBe(
-      "Software engineer. Now building a game in Godot and an engine in C++. Open to remote roles and contract work.",
+      "Software engineer. Now building a watercolor simulator on the GPU, a game in Godot and an engine in C++. Open to remote roles and contract work.",
     );
-    expect(site.proof.endsWith("Now building a game in Godot and an engine in C++.")).toBe(true);
+    expect(site.proof.endsWith("Now building a watercolor simulator on the GPU, a game in Godot and an engine in C++.")).toBe(true);
   });
 
   it("has a usable email for the mailto: link", () => {

@@ -20,6 +20,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...toys.map(({ toy }) => ({ url: absoluteUrl(toyPath(toy.manifest.slug)) })),
     { url: absoluteUrl(ART_PATH) },
     ...getAllArt().map((painting) => ({ url: absoluteUrl(artPath(painting.slug)), images: [absoluteUrl(painting.image)] })),
+    // The watercolor simulator, a static app in public/apps/watercolor/.
+    { url: absoluteUrl("/apps/watercolor") },
     { url: absoluteUrl("/about") },
     { url: absoluteUrl("/cv") },
     { url: absoluteUrl("/blog"), ...(posts[0] ? { lastModified: posts[0].date } : {}) },

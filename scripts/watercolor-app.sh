@@ -16,6 +16,11 @@ cp -R "$OUT/.essay/assets/." "$OUT/assets/" && cp "$OUT"/.essay/*.html "$OUT/" &
 sed -i.bak -e "s#href=\"icon#href=\"${BASE}icon#g" \
   -e "s#content=\"card.jpg\"#content=\"https://jrlgs.dev${BASE}card.jpg\"#" "$OUT/index.html"
 rm "$OUT/index.html.bak"
+# One address for search engines: the app's, for the desk and the play page alike.
+for page in index play; do
+  sed -i.bak "s#</head>#<link rel=\"canonical\" href=\"https://jrlgs.dev${BASE%/}\"></head>#" "$OUT/$page.html"
+  rm "$OUT/$page.html.bak"
+done
 # On a phone or a tablet the desk doesn't fit: the play page opens instead
 # (play.html, the simulator's small client), unless the address asks for ?desk.
 if [ -f "$OUT/play.html" ]; then

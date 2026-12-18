@@ -27,7 +27,7 @@ const mono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.name, template: `%s — ${site.name}` },
+  title: { default: `${site.name}, software engineer`, template: `%s — ${site.name}` },
   description: site.intro,
   authors: [{ name: site.name, url: site.url }],
 };

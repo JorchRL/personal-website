@@ -28,7 +28,7 @@ export type CvProject = {
 
 export const cv = {
   summary:
-    "As tech lead, led the rebuild of Whiz.Study, a test-prep platform with about 100,000 students when I left, and designed its exam engine, its LLM content pipeline and its AI tutor. Main engineer on Twinteraction, 3D tours of real places in the browser, for three years. Now building a game in Godot and an engine in C++.",
+    "As tech lead, led the rebuild of Whiz.Study, a test-prep platform with about 100,000 students when I left, and designed its exam engine, its LLM content pipeline and its AI tutor. Main engineer on Twinteraction, 3D tours of real places in the browser, for three years. Now building a watercolor simulator on the GPU, a game in Godot and an engine in C++.",
 
   experience: [
     {

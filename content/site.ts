@@ -12,7 +12,7 @@ const role = "Software engineer.";
 const proof = [
   "As tech lead, led the rebuild of Whiz.Study, a test-prep platform with about 100,000 students, and designed its exam engine, content pipeline and AI tutor.",
   "Main engineer on Twinteraction, 3D tours of real places in the browser.",
-  "Now building a game in Godot and an engine in C++.",
+  "Now building a watercolor simulator on the GPU, a game in Godot and an engine in C++.",
 ] as const;
 
 const open = "Open to remote roles and contract work";
