@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { site } from "@content/site";
 import { siteJsonLd } from "@/seo/jsonld";
+import { DevNotes } from "@/edit/DevNotes";
 import { Footer } from "@/ui/Footer";
 import { Header } from "@/ui/Header";
 import { JsonLd } from "@/ui/JsonLd";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main id="main">{children}</main>
           <Footer />
         </div>
+        <DevNotes />
         <TrackContacts />
         <Analytics />
       </body>

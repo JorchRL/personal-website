@@ -173,7 +173,7 @@ export function PaintsAndPaper() {
         Paints
       </h2>
       {cards.some((card) => !card.swatch.image) && (
-        <p className="mono pig-drawn">Open a swatch for its pigment. Swatches are drawn, not scanned: their colours are approximate.</p>
+        <p className="mono pig-drawn">Open a swatch for its pigment. Swatches are drawn, not scanned: their colors are approximate.</p>
       )}
       {/* Without JavaScript the chart is a list: each swatch opens in place. */}
       <noscript>

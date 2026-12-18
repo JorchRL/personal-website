@@ -1,0 +1,421 @@
+---
+title: Watercolor on the GPU
+description: How my browser watercolor simulator works, from the solvers to the brush. The simulator runs beside the text, so you can switch parts of its physics off and see what they do.
+date: 2026-12-17
+tags:
+  - WebGPU
+  - simulation
+  - TypeScript
+  - AI
+draft: false
+---
+
+<Essay first="opening">
+
+This is a watercolor simulator that runs in the browser. It simulates real brush, water and pigment dynamics.
+
+I've been painting in watercolor since August 2026. Part of its charm is just letting the colors mix on the paper, and most painting apps lose that, because they don't simulate real pigment. I wasn't aware of any software that worked like this, and I thought it would be a really good challenge.
+
+It's just complex enough to not be vibecodeable (though you can try!), but reduced in scope just enough to make it feasible for me to achieve. I also couldn't have made it without AI, there are way too many research papers behind it. The real constraints on my end are the architecture and the performance.
+
+The simulator is a library with an API. The painting app is made with it, and so are the display and the demos on this page. So I'll start with the architecture, because everything else sits on top of it.
+
+I work in "sprints", where I have agents research and propose a potential solution. For instance, for the color of the pigment, I started by reading about the [Kubelka-Munk (K-M) color model](https://en.wikipedia.org/wiki/Kubelka%E2%80%93Munk_theory), and instructed agents to research and propose how to integrate it into the rest of the simulation. Once that comes, I review, discuss and decide the overall direction we should go for.
+
+Without real engineering supervision, a small mistake gets a patch, then the patch needs another patch, and the whole thing snowballs. It happened here with the dried paint, and with the performance as well. Both stories are below.
+
+You can try out the simulation. The lines marked <Try scene="core" view="surfaceWaterMm">like this</Try> act on the interactive display beside the text (above it on a phone).
+
+## The architecture
+
+### Fields
+
+<Scene name="core" />
+
+The state of the simulation is a set of "fields". A field is a grid of cells with one value per cell, and a unit: millimeters of water on the paper, millimeters of water inside it, grams of each pigment per square meter. It doesn't store strokes or layers. The picture is worked out from the fields.
+
+<Widget name="field-grid" height={444} title="One sheet, a few grids">
+Paint on any of the grids, and point at a cell to read it on all of them. This is a small stand-in, with twenty cells across. The real sheet has hundreds.
+</Widget>
+
+Here are the real ones, live. Paint on any of the four papers, and the same stroke goes to all of them:
+
+<LiveDemo name="fields" title="One stroke, four fields">
+All four run the whole simulation, and each one shows a different field of it. Press ×100 and watch the water go: first from the top, and a lot later from inside the paper.
+</LiveDemo>
+
+### Solvers
+
+A "solver" is a compute shader that updates fields. One soaks water into the paper, another one lets the pigment settle, another one dries the sheet, and so on. Each solver declares what it reads and what it writes, and the rest of the program doesn't need to know anything else about it.
+
+<Contract file="stack/solver.ts">
+
+```ts
+export interface SolverInfo {
+  name: string;
+  summary: string; // one line, for people: what it does to the state
+  reads: readonly string[]; // field and resource names
+  writes: readonly string[];
+  // …
+  // The largest stable substep. A solver without one runs once per step.
+  stableDtS?: (inputs: PlanInputs) => number;
+  needs?: readonly SolverNeed[]; // solvers that must run before it
+  role?: string; // solvers with the same role are alternatives
+}
+```
+
+</Contract>
+
+So a step of the simulation is just this, over and over:
+
+<Widget name="solver-grids" height={463} title="What a solver touches">
+Four simplified solvers on a small sheet. The real stack has ten of them and more grids, but it's the same idea.
+</Widget>
+
+I decided to make two versions of every solver: (1) a CPU-based implementation, which allows me to test the physics for correctness, and (2) a GPU compute shader targeting WebGPU, for the runtime. I call them "twins", and further down you can break one and see if you notice.
+
+### The solver stack
+
+The simulation operates with a "solver stack", which is the ordered list of solvers to run on each step. It's just data describing that pipeline, so you can change it while the sheet is wet.
+
+In the widget below, switch something off, press "Paint it again", and the same strokes run through the stack:
+
+<LiveDemo name="stack" title="The solver stack">
+Try it without "Water carries the paint". The pigment stays where the brush put it, with the marks of the hairs and all. The solvers that are grouped together depend closely on each other, so they take their small steps together.
+</LiveDemo>
+
+Part of the reasoning for this architecture is modularity. I wanted to eventually port this simulation to other platforms, or target more or less capable machines. So I could have several versions of the same solver (for instance, the water simulation) at different levels of quality. The solver stack enables me to swap them out, even in real time.
+
+If you ask for something impossible, as in paint carried by water that isn't there, the core doesn't run it, and tells you which solver is missing. You can see it above if you switch off "Water flows": three others stop with it. This is just a simple check to ensure the simulation is at least coherent.
+
+### A mixing plate, almost for free
+
+One happy consequence of this architecture is the mixing plate.
+
+<Scene name="plate" />
+
+It's the same engine, with the solvers that put water into the paper left out of the stack. Porcelain doesn't absorb, so the paint stays wet on top and mixes.
+
+### One API, many clients
+
+This was the plan from the start: one engine, and many clients that want very different things from it. A painting app for artists can give you sliders for the paint on your brush. A game would rather have you dip it in a jar. A tablet needs a lighter stack. None of that is the simulation's problem, so none of it lives there.
+
+<Widget name="api-clients" height={577} title="What each client gets to see">
+The calls are the API's own names, and each client lights up the ones it uses.
+</Widget>
+
+A client asks for a sheet of paper, gives it brush strokes, and draws what comes back. It also decides how much time goes by. It never needs to know what a solver does inside.
+
+<Contract file="core/api.ts">
+
+```ts
+export interface Sheet {
+  readonly brush: Brush; // brush.move(samples, dtS): where the hand is
+  step(encoder: GPUCommandEncoder, dtS: number): void;
+  render(encoder: GPUCommandEncoder, placement: PaperPlacement): boolean;
+  chooseSolvers(choice: SolverChoice): Promise<void>;
+  showField(name: string | null): void;
+  save(): Promise<SavedSheet>;
+  // …
+}
+```
+
+</Contract>
+
+An API like this only works if nobody goes around it. So there's a check that reads the imports of every client, and it fails if one of them reaches for anything under the API. The only exception is the engineering drawer of the painting app, which is there to look inside.
+
+The painting app was the first client, with about ten thousand lines, and building it is how the API got its shape. The display and the demos on this page are the second one, with a bit over two thousand. For those the API had to grow a little, so that a client can pick its solvers and look at a field. The physics didn't change at all.
+
+<Decision turnedDown="designing the API on paper before any client used it.">
+The first client defines the API. A painting app needs almost everything, so whatever comes next should mostly find it there.
+</Decision>
+
+<Decision turnedDown="mapping RGB to a latent pigment and back, like other software does. It plugs into existing painting apps easily, but it knows nothing about the pigment as a particle.">
+We simulate the pigment itself, down to particle size and behavior, and any client gets all of it through the API.
+</Decision>
+
+## The simulation
+
+Most of what you recognize as watercolor comes out of a few of these solvers. The easiest way to see what each one does is to take it away:
+
+<LiveDemo name="without" title="With and without">
+Both papers get the same strokes, and yours too. Take out wicking (water creeping sideways inside the paper) and almost nothing changes, even after ten minutes of paper time. That's good to know when you need to cut something.
+</LiveDemo>
+
+### Where the water stops
+
+<Scene name="edges" />
+
+Cells are square and strokes aren't, so at first the edge of a slanted stroke was a staircase. Smoothing the picture doesn't help, because the steps are in the water itself. A cell that's half covered by the stroke holds half the water, so its level looks low. Then its neighbors fill it, and the edge creeps out until it's square.
+
+So now each cell also stores how much of it is wet. A cell that's half covered, at full depth, isn't the same as a cell full of shallow water. With that number the level comes out right, so nothing flows in, and the picture knows where to draw the line. <Try closer={3}>Look closer</Try> (you can drag the paper around), then <Try closer={1}>step back</Try>.
+
+<Scene name="bleed" />
+
+If you touch a wet sheet with a loaded brush, the color spreads by itself. The gum in the paint (it's what glues the pigment to the paper) lowers the surface tension of the water around it, and the surface gets pulled towards where the tension is higher, which is outwards. The water goes with it, and takes the color along.
+
+<Try scene="bleed" tune="WaterParams.washTensionLossNPerM:0.0001">Weaken that pull to a fifth</Try>, and both strokes mostly stay where you put them.
+
+The first version had the right force in the wrong place. Any trace of gum lowered the tension right away, so a trace seven millimeters ahead of the stroke pulled as hard as the paint itself. That opened a pale ring around every stroke. You can <Try scene="bleed" tune="WaterParams.surfaceFillLPerGPerS:1">put that mistake back</Try>. Give it a few seconds, and compare the upper stroke.
+
+But gum is a big, slow molecule. It needs about a second to reach the surface in thick paint, and minutes if there's only a trace of it. With that in the model, the pull starts at the edge of the paint, and the paint moves instead of the water around it. Ultramarine as thick as cream used to spread 0.6 mm in half a minute, and now it spreads 2.1 mm.
+
+<Widget name="marangoni" height={390} title="Pulled by the surface">
+This is called the Marangoni effect. Set the difference in tension to 0 and nothing moves.
+</Widget>
+
+### A brush is a few numbers
+
+<Scene name="brushes" />
+
+In most painting apps the brush is a stamp, and the paint only goes out of it. A real brush trades with the paper. It's a bundle of wet hair, and it holds its water gently when it's full and fiercely when it's almost empty. So a full brush leaves a wet stroke, and if you blot that same brush, it drinks from a wash and takes the paint with it.
+
+The simulator doesn't know if you're painting or lifting. Sixty times a second, for each cell under the brush, it compares how hard the water in the brush pushes against how hard the wash pushes back. Whichever is stronger decides where the water goes.
+
+<Widget name="tip-against-wash" height={380} title="Who gives, and who drinks">
+At 50% full, this brush gives to a thin wash and drinks from a deep one. Under 40% it drinks from all of them.
+</Widget>
+
+Dry brush comes out of the same trade. Paper is full of tiny hills and pits, and when there isn't enough water left to reach the pits, only the hilltops get paint. You can see it in the long stroke on the display, or here:
+
+<LiveDemo name="brush" title="A full brush, and a thirsty one">
+It's the same brush and the same hand. At 30% it skips over the pits, and on the wet half it leaves almost nothing.
+</LiveDemo>
+
+There are four brushes on the display: a rigger, a round, a flat and a fan. The quick way to get the flat was a second brush model, but then you have to build every new feature twice, and three times once you get to the fan. I wanted one unified brush model, such that any brush we want can be made out of parameters.
+
+<Contract file="brush/description.ts">
+
+```ts
+export interface BrushDescription {
+  name: string;
+  shape: BrushShape; // how long, how wide, how thick, how it ends
+  fibre: Fibre; // sable, squirrel, synthetic, hog, goat
+  clumps: BrushClumps; // how it splits as it dries
+}
+```
+
+</Contract>
+
+<Decision turnedDown="one model per kind of brush.">
+The same model bends the hairs of any brush, finds where they touch the paper and how hard, and hands over a small grid of pressures. That grid is all the paper gets to know about the brush.
+</Decision>
+
+### Pigment and its grains
+
+<Scene name="grains" />
+
+These are four paints, with the same wash, already dry. <Try closer={3}>Look closer</Try>: the ultramarine dries grainy, and the quinacridone almost flat. Painters call it "granulation".
+
+Part of it is the paper, with its hills and pits. As the wash dries, the hilltops come out of the water first, and the edge of the water drags the loose grains down into the pits.
+
+The other part is the pigment. Synthetic ultramarine flocculates, as in its grains travel in clumps. If each spot of the paper gets a hundred thousand tiny grains, they all look the same. If each one gets about three big clumps, then some get six and some get none.
+
+So a paint is just a few numbers in one model, and the size of the clumps is one of them:
+
+- <Try scene="grains" tune="Pigment[synthetic ultramarine].flocDiameterUm:1" closer={3}>Make ultramarine's clumps 1 µm</Try>, and it dries almost smooth.
+- <Try scene="grains" tune="Pigment[synthetic ultramarine].flocDiameterUm:40" closer={3}>Make them 40 µm</Try>, like the ones in lunar black (its grains are tiny magnets), and it breaks up into specks.
+- <Try scene="grains" closer={3}>Go back to 10 µm</Try>, the size we use.
+
+<Contract file="pigment/palette.ts">
+
+```ts
+name: "synthetic ultramarine",
+colourIndex: "PB29",
+diameterUm: 1.8,
+// guess: clumps are "5 to 50 times larger" than the grain
+flocDiameterUm: 10,
+densityGPerCm3: 2.35,
+transparency: 4, // Handprint, Daniel Smith French Ultramarine
+absorptionM2PerG: 0.44, // for the color it absorbs the most
+scatteringM2PerG: 0.00223, // both fitted: colour/fit.ts
+```
+
+</Contract>
+
+Everything is a model. We just decide how much we approximate away, the way some games like racing simulators do. Here we simulate the water and the average amount of pigment, and then draw the specks on top, as strong as clumps of that size would make them. Each number has its source next to it, or a `guess:` if there isn't one. The size of the clumps is a guess, because nobody seems to publish it.
+
+You can measure how grainy a dry wash is by how much its lightness varies from spot to spot. With this model, ultramarine went from 5.0 to 9.7 (the standard deviation, where black is 0 and white is 100). A phthalo blue, which is a smooth paint, went from 3.4 to 3.3, so it stays smooth.
+
+<Decision turnedDown="simulating each clump as a particle. It costs a lot more, for the same look.">
+The simulation keeps the averages, and the picture draws how uneven they have to look.
+</Decision>
+
+### Color from light
+
+<Scene name="glaze" />
+
+If you average blue and yellow in RGB you get gray. If you mix them in paint you get green, because paint works by taking light away: ultramarine absorbs the reds and yellows, hansa yellow absorbs the blues, and green is what's left.
+
+So we split light into slices, and describe each pigment with two numbers per slice: how much light a gram of it absorbs, and how much it scatters. The Kubelka-Munk formula does the rest. Light goes through a layer, bounces off whatever is under it, and comes back up through the layer.
+
+That means the order matters. On the display there's yellow over blue at the top, and blue over yellow at the bottom. They're the same two paints, and you get two different greens.
+
+<Widget name="two-layers" height={454} title="Light through two layers">
+These are the simulator's own numbers for both paints, and its own formula. The gray bars show what each layer took.
+</Widget>
+
+A screen has three slices, and that's not enough for paint. The interesting part of a blue and a yellow is the narrow strip where they overlap, and three wide slices blur it away. We use 12. In our test mixes, the color came out almost the same as with 31.
+
+<Contract file="colour/km.ts">
+
+```ts
+// What a layer sends back and what it lets through, in one slice.
+export function layerRT(K: number, S: number): [number, number];
+
+// That layer on a ground, whatever the ground is made of.
+export const over = (R: number, T: number, under: number): number =>
+  R + (T * T * under) / (1 - R * under);
+```
+
+</Contract>
+
+### Dry paint is a color of the paper
+
+You build a watercolor in layers. One dries, you paint over it, and ten layers are nothing unusual. So what should the program remember about the nine underneath?
+
+The first version remembered the pigment in each dry layer, with room for two. A third one had to be merged into the second, and merging two layers is mixing them, so the order was lost. Paint from a dry brush went to a place of its own, so white over red came out pink there. And paint that soaked into the paper went below every layer, so a thin red over a thick yellow just vanished.
+
+Each one of those got its fix, and then the next one showed up. This is the snowball I was talking about. An agent will keep patching the case in front of it for as long as you let it.
+
+So I stopped it. We were covering edge case after edge case, and I wanted one principled way to compute the color that always gives us a correct result.
+
+It was already in the formula. Look at `under`, up there. To compute a layer over something, you only need to know how much light that something sends back. It can be bare paper or ten coats of paint, and to the next layer it's just a color.
+
+So now we flatten the dry paint. The program paints it into the paper and forgets the pigment. All it keeps is the color, in 12 slices, and how much of the paper's pits the paint has filled. You can paint as many layers as you want, and the order is always right.
+
+<Widget name="dry-layers" height={413} title="Dry paint becomes the paper">
+Paint a few more washes. The left side has to remember all of them, and the right side never holds more than one.
+</Widget>
+
+It also let us delete a huge chunk of special cases, and a painted frame is no slower than before.
+
+<Decision turnedDown="more dry layers, and flattening each wash the moment it dries, because then we'd be doing it every frame along a drying edge.">
+Dry paint becomes the paper's own color when your next stroke begins. The price is that clear water can't lift it anymore. You have to do that while it's still wet.
+</Decision>
+
+You can try it on the display: <Try scene="glaze">start from these two</Try>, let them dry, then paint over them a few times.
+
+### Physical or synthetic
+
+There are two ways to get an effect. You can simulate what causes it, or you can fake the look of it directly. I call them "physical" and "synthetic", and at the moment the simulator does a lot of the first and very little of the second.
+
+The water, the gum, the grains that settle and the trade with the brush are all physical. We get as close to the real thing as we can, because then effects like dry brush come out of the same rules, on their own.
+
+But sometimes the push for physical realism is just too much. So the specks of a granulating paint are drawn, as you saw. And dried watercolor gets duller than wet, but when we fitted that to swatches of real paint, it looked way too dull on a screen. So the app shows about a third of it. That's taste, and it says so in the code.
+
+<LiveDemo name="synthetic" title="How much gets drawn">
+Nothing in the water changes when you move these, only the picture. At 1 µm the black loses its specks, and at 100% the colors are as dull as the swatches say.
+</LiveDemo>
+
+Neither one is better. It depends on the case: what it costs per frame, and if you would even notice. Since a solver is just an entry in a list, you can take a physical one out and put a synthetic one in its place.
+
+<Decision turnedDown="physics all the way down, which at some point is just pedantic modeling, and tuning every effect by eye, which is how you end up with one trick per effect.">
+Physical by default, and synthetic when the physics costs more than it shows.
+</Decision>
+
+## Performance
+
+### A step of any length
+
+<Scene name="time" />
+
+Water flows from where it stands higher to where it stands lower. The plain way to simulate that is an "explicit" step: look at the heights, move some water downhill, then look again.
+
+That works if the step is short. In a long one too much water moves, so the low cell ends up higher than the high one, and the next step throws it back even harder. After a few steps the sheet is full of spikes. And the longest safe step shrinks with the square of the cell's size.
+
+<Widget name="long-step" height={429} title="One long step, two ways">
+Make the step longer than the safe one and press Play. The top line looks at where the water is now. The bottom one solves for where it will be.
+</Widget>
+
+The first version just took many short steps per frame. Then we patched it to skip the dry parts of the sheet, and for a few strokes that was great: the water went from 18.5 to 1.2 ms. But think of how a landscape artist works. They may want to wet the entire paper, and start laying down color wet on wet. Then there's nothing to skip. So the baseline should be the entire paper, wet, and I set the target there: the whole sheet at ×100 speed and 60 fps.
+
+The first version reached ×3. That's too far to get there with more patches, and I set an ambitious target precisely so we'd have to rethink the approach.
+
+The new step is "implicit". It asks what the surface will look like at the end of the step, such that the flow it causes is the flow that got it there. That can't overshoot, no matter how long the step is. The price is that every cell depends on its neighbors, and they depend on theirs, so you have to solve the whole sheet at once.
+
+Going cell by cell is way too slow for that, because each pass only carries the news one cell further. So we use multigrid: it solves coarser and coarser copies of the sheet, until one is three cells across, and then carries the corrections back up. Three rounds of that are enough for a frame, or four when the step is long.
+
+<Widget name="multigrid" height={486} title="The same sheet, coarser and coarser">
+Press the first button a few times, and then the second one once. A coarse cell covers a lot of paper, so down there the news crosses the whole sheet in a couple of steps.
+</Widget>
+
+| Whole sheet wet | First version | Now |
+| --- | --- | --- |
+| ×1 | 23 ms | 3.3 ms |
+| ×10 | 117.6 ms, reached ×2.9 | 3.4 ms |
+| ×100 | 131.6 ms, reached ×3.0 | 4.9 ms |
+
+That's the GPU time of one step on an Apple M4 (December 2026), with 106,400 cells. The app holds 60 fps at the three speeds. The sheet on the display has 62,160 cells, and all of them are wet. Run it at <Try speed={10}>×10</Try>, then at <Try speed={100}>×100</Try>, and watch the fps above it. Then go <Try speed={1}>back to ×1</Try>.
+
+At ×100, really fast water gets slowed down to what one step can follow, so a bloom spreads less than it does at ×1. Before that we tried slowing down the clock instead. But then on a tilted board, where there's always some water running, the paint never got to dry.
+
+The CPU has to plan how to take each step before the GPU runs it, and some of what it needs only the GPU knows, like how much of the sheet is wet right now. So the plan always works with slightly old news:
+
+<Widget name="late-readback" height={390} title="Planning with old news">
+The CPU plans each step with what the GPU measured a few frames ago, because waiting for a fresh answer would stall the frame.
+</Widget>
+
+<Decision turnedDown="a clock that waits for the fastest water on the sheet.">
+The simulation clock should drive the physics, and not the other way around. If you ask for a hundred seconds, you get a hundred seconds.
+</Decision>
+
+### The other half was the picture
+
+The water is about half of what a frame costs, and the picture is the other half. At full resolution a sheet has almost seven million pixels, more than most screens show. So now we only draw the part you see, at your screen's resolution, and only where something changed.
+
+The strangest problem was in the shader. With the whole sheet painted, the app dropped from 60 to 33 fps, because the picture alone took 23 ms. Part of that was reading paints that weren't even there. The rest was harder to see: each pixel was adding up the paint for two heights of the paper's grain at the same time, and that meant keeping 78 numbers in hand. If you do one height and then the other, you read everything twice, and it's actually faster: 10.2 ms instead of 17.1. My best guess is that 78 numbers don't fit in the GPU's fast registers, but we only measured the effect. With both fixed, the picture takes about 8.5 ms, and the app is back at 60 fps.
+
+With cells half the size (so four times as many) the whole wet sheet runs at about 54 fps. The target is 60 there too, so there's still work to do.
+
+## Delegating the physics
+
+### Why there are twins
+
+Some of this physics is potentially very hard to understand for a programmer. But with some wisdom, you can reasonably delegate it to the AI and handwave the math, given proper checks.
+
+If a solver has a wrong sign somewhere, maybe all you see is an edge that's a bit too soft. So looking at it isn't enough, and neither is trusting the agent that wrote it.
+
+That's what the twins are for. The GPU one is fast, and the CPU one is slow and plain, so it's easier to read and to test. Both start from the same sheet, take the same steps, and then we compare every number.
+
+Here are the real shaders next to their twins. Pick a bug, and look for it in the first two sheets before you look at the third one:
+
+<LiveDemo name="twins" title="Can you see the bug?">
+Each button breaks one line of a real shader. The two sides never round exactly alike, so there's a small limit for how far apart a cell can be, and red means it's over.
+</LiveDemo>
+
+Then we check the model itself, on the twins, against stuff that has to be true. The water that goes in is the water that comes out. A film on a slope runs at the speed you get from a formula from 1916. And pigment that settles in one long step ends in the same place as in a hundred short ones.
+
+And no test can tell you if the paint feels right, and watercolor is a very "by feel" medium. So we replay the same strokes before and after a change, and I look at them.
+
+### The bug that got past every test
+
+Sometimes, when painting a large area with thick paint, the whole sheet dried in an instant. It felt as if the solver stack was swapping solvers due to some optimization, and then the state snapped into a default. I had also seen the message that says the paper lost its shine, and the app only shows it when there's no water left. So the water was really gone, and the picture was just showing it.
+
+It was a rounding error. A fast stroke drags the water of a cell in two parts, one sideways and one up or down. Those two fractions could add up to a bit more than 1, which left the cell with slightly less than no water. Then the limit on how much water a cell can give divided by zero there. And since the solver works out the whole sheet at once, that one cell emptied all of it. One bad cell in a hundred thousand was enough. Now there's a bound in both places, and a test for each.
+
+### Tests can be wrong too
+
+Agents love adding tests, and they're averse to deleting old ones. Tests are generally good. But if a test ends up legitimizing a behavior that's incorrect or unwanted, it becomes a massive source of technical debt, because now everything else has to keep that bug alive.
+
+It happened here with white paint. I laid a thick white over some older colors, and you could see pink, lilac and blue through it. The model was putting all of the white into the pits of the paper, and leaving the hilltops almost bare. And there was a test asking for exactly that: "puts all of it in the pits".
+
+So we fixed the model, rewrote that test to cover only thin paint, and deleted four others that only pinned recent fixes. A few days before, we had deleted 728 lines of tests for behavior I hadn't even decided on yet. What stays is what has to be true no matter how you tune it, as in no water appears or vanishes.
+
+To be fair, this isn't an "AI is dumb" thing. It's the same issue that human teams have, even with really competent developers. The hard problem is the what, the how and the why of what you're building, and that hasn't changed. AI just made us faster on both fronts: faster into tech debt, and faster into quality. The direction decides which one you get.
+
+## What's next
+
+Next I want to turn this into an app that runs well on a real device, like an Android tablet. That could be with WebGPU, with Vulkan or with something else, I haven't decided.
+
+A tablet has a lot less GPU than my laptop, so we may have to remove features, or whole simulation steps, and make more of it synthetic. That's why the full simulation is worth having. It's the north star for how the app should feel, whatever ends up running underneath.
+
+The full simulator lives at [jrlgs.dev/apps/watercolor](/apps/watercolor), with the whole desk, the mixing plate and the rest of the brushes.
+
+I want it to be a showcase of what I'm able to do, and also a foundation for other projects of mine, like a game.
+
+So that's how it works: a few fields, a stack of solvers, and someone who paints looking at the result.
+
+I'm looking for a job, by the way. Here's [what I can do for you](/about) and [my CV](/cv).
+
+</Essay>

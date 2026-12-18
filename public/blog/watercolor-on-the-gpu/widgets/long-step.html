@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>One long step of levelling water, explicit and implicit</title>
+    <script>
+      // Widget contract (README.md): the host picks the theme in the address.
+      if (/[#&]theme=print\b/.test(location.hash)) document.documentElement.dataset.theme = "print";
+    </script>
+    <style>
+      :root { color-scheme: dark; --bg: #1b1d23; --page: #2a2e36; --text: #d7dae0; --strong: #fff; --muted: #8b919c;
+        --line: #3b4252; --accent: #61afef; --on-accent: #10131a; --good: #7ec699; --warn: #e5c07b; --bad: #e06c75;
+        --water: #4a6c8c; }
+      :root[data-theme="print"] { color-scheme: light; --bg: #e4e8ea; --page: #eef1f2; --text: #0b0c0e; --strong: #0b0c0e;
+        --muted: #5b6169; --line: #bcc2c6; --accent: #b8300a; --on-accent: #fff; --good: #2e7d4f; --warn: #8a5a00;
+        --bad: #b3261e; --water: #5b86b0; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+      .fig { margin: 0; display: flex; flex-direction: column; }
+      .fig-head { padding: 5px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+      .fig canvas { display: block; width: 100%; height: auto; }
+      .fig-read { padding: 6px 14px; font-size: 14px; border-top: 1px solid var(--line); min-height: 3.2em; }
+      .fig-read b { color: var(--strong); }
+      .fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 14px 12px; font-size: 14px; }
+      .fig-row label { display: flex; align-items: center; gap: 6px; }
+      .fig-row output { min-width: 3.5em; font-variant-numeric: tabular-nums; }
+      .fig-row button { font: inherit; color: var(--text); background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+      .fig-row button[aria-pressed="true"], .fig-row button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <!-- A concept demo for brief 49. One line of cells with a heap of water in the middle,
+         levelled two ways from the same start with the same step: explicit (each cell moves by
+         the heights it sees now) and implicit (the heights at the end of the step are the ones
+         whose flow got them there, solved for the whole line at once, by elimination). The
+         levelling is linear, h_t = D h_xx, with walls at both ends, so both conserve water and
+         the explicit one is safe up to r = D dt / dx² = 1/2. The app's water is not linear (it
+         runs as the depth cubed, and surface tension makes the limit far tighter) and its solve
+         is multigrid. -->
+    <main>
+      <figure class="fig">
+        <div class="fig-head">The same water and the same step, worked out two ways. Left alone, water ends flat.</div>
+        <canvas id="view" width="760" height="330" role="img" aria-label="Two lines of water cells levelling, one explicit and one implicit"></canvas>
+        <div class="fig-read" id="read" aria-live="polite"></div>
+        <div class="fig-row">
+          <label for="size">step <input type="range" id="size" min="-1" max="2" step="0.05" value="0.1" /></label>
+          <output id="sizeOut" for="size"></output>
+          <button type="button" id="play" class="primary">Play</button>
+          <button type="button" id="one">One step</button>
+          <button type="button" id="again">Start again</button>
+        </div>
+      </figure>
+    </main>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("view"), ctx = canvas.getContext("2d");
+      const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+      const N = 38, SAFE = 0.5, STEPS_A_SECOND = 2, GONE = 40; // two steps a second: the spikes trade places slowly
+      const start = () => Float64Array.from({ length: N }, (_, i) => 0.25 + (Math.abs(i - (N - 1) / 2) < 5 ? 0.75 : 0));
+      let explicit, implicit, steps, blewAt, r, timer = null;
+      const reset = () => { explicit = start(); implicit = start(); steps = 0; blewAt = null; };
+      const near = (h, i) => [h[Math.max(0, i - 1)], h[Math.min(N - 1, i + 1)]]; // walls: no flow past the ends
+      function stepExplicit(h, r) {
+        return h.map((x, i) => { const [a, b] = near(h, i); return x + r * (a + b - 2 * x); });
+      }
+      function stepImplicit(h, r) { // (1 + r·sides) x_i − r x_(i±1) = h_i, by elimination along the line
+        const c = new Float64Array(N), d = new Float64Array(N), x = new Float64Array(N);
+        for (let i = 0; i < N; i++) {
+          const left = i > 0 ? r : 0, right = i < N - 1 ? r : 0;
+          const m = 1 + left + right - left * (i > 0 ? c[i - 1] : 0);
+          c[i] = right / m; d[i] = (h[i] + left * (i > 0 ? d[i - 1] : 0)) / m;
+        }
+        for (let i = N - 1; i >= 0; i--) x[i] = d[i] + (i < N - 1 ? c[i] * x[i + 1] : 0);
+        return x;
+      }
+      function step() {
+        if (blewAt === null) {
+          explicit = stepExplicit(explicit, r);
+          if (explicit.some((x) => Math.abs(x) > GONE)) blewAt = steps + 1;
+        }
+        implicit = stepImplicit(implicit, r);
+        steps += 1; show();
+      }
+      const spread = (h) => Math.max(...h) - Math.min(...h);
+      function lane(h, top, name, colour, note) {
+        const X0 = 14, W = (canvas.width - 28) / N, base = top + 112, unit = 62;
+        ctx.fillStyle = css("--text"); ctx.font = "600 13px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.fillText(name, X0, top + 12);
+        ctx.fillStyle = css("--muted"); ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillText(note, canvas.width - 14, top + 12);
+        ctx.save(); ctx.beginPath(); ctx.rect(0, top + 18, canvas.width, 132); ctx.clip();
+        for (let i = 0; i < N; i++) {
+          const y = h[i] * unit; ctx.fillStyle = y < 0 ? css("--bad") : colour;
+          ctx.fillRect(X0 + i * W + 0.5, y < 0 ? base : base - y, W - 1, Math.abs(y));
+        }
+        ctx.restore();
+        ctx.strokeStyle = css("--line"); ctx.beginPath(); ctx.moveTo(X0, base + 0.5); ctx.lineTo(canvas.width - X0, base + 0.5); ctx.stroke();
+      }
+      function show() {
+        const of = r / SAFE;
+        $("sizeOut").textContent = `${of < 10 ? of.toFixed(1) : Math.round(of)}× the safe one`;
+        ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, canvas.width, canvas.height);
+        lane(explicit, 8, "Explicit: where does the water go from here?", css("--water"), blewAt ? `gone after ${blewAt} steps` : `highest to lowest ${spread(explicit).toFixed(2)}`);
+        lane(implicit, 170, "Implicit: which surface would have got it there?", css("--water"), `highest to lowest ${spread(implicit).toFixed(2)}`);
+        $("read").innerHTML = steps === 0
+          ? `A heap of water in a shallow pool. Press <b>Play</b>, then make the step longer and start again.`
+          : `After <b>${steps}</b> ${steps === 1 ? "step" : "steps"}: ` + (blewAt ? `the explicit line has left the picture. The implicit one is ${spread(implicit) < 0.02 ? "flat" : "still settling"}.`
+            : r > SAFE ? `each step throws the explicit water further than the last. The implicit one only levels.`
+            : `both level, and nearly alike. A step this short is safe either way.`);
+      }
+      const playing = (on) => {
+        clearInterval(timer); timer = on ? setInterval(step, 1000 / STEPS_A_SECOND) : null;
+        $("play").textContent = on ? "Pause" : "Play";
+      };
+      const setSize = (v) => { r = SAFE * 10 ** v; };
+      $("size").addEventListener("input", (e) => { setSize(Number(e.target.value)); reset(); show(); });
+      $("play").addEventListener("click", () => playing(timer === null));
+      $("one").addEventListener("click", () => { playing(false); step(); });
+      $("again").addEventListener("click", () => { reset(); show(); });
+      setSize(Number($("size").value)); reset(); show();
+      const total = (h) => h.reduce((a, b) => a + b, 0);
+      window.concept = { step, setSize: (v) => { $("size").value = v; setSize(v); reset(); show(); }, get spread() { return [spread(explicit), spread(implicit)]; }, get total() { return [total(explicit), total(implicit)]; } };
+    </script>
+    <script>
+      // Widget contract (README.md): report this page's height to the host frame.
+      if (parent !== window)
+        new ResizeObserver(() => parent.postMessage({ type: "concept:height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
+    </script>
+  </body>
+</html>

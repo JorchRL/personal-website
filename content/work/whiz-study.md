@@ -26,8 +26,8 @@ Whiz.Study is a test-prep app, made by West Palm Test Prep. It started with the 
 When I left, it had about 100,000 students.
 
 I joined as a software engineer in early 2025, working remotely. From late 2025 I led
-a core team of three junior engineers, and mentored two more junior developers, in redesigning and
-rebuilding the app. The rebuild took about four to six months, including the full
+the redesign and rebuild of the app, with a core team of three junior engineers and two
+more junior developers I mentored. It took about four to six months, including the full
 migration of users, data and infrastructure from the old app. I left in September 2026.
 
 ## The rebuild
@@ -36,10 +36,9 @@ The app we inherited was a huge, messy codebase of more than 300,000 lines: a Ne
 app whose server functions read the database directly. Its 20 SAT and 20 PSAT exams were made by hand, and held together by sheer
 willpower.
 
-I chose a hexagonal design. The front end is separate. On the back end, an application
-layer is a set of use-case entry points. Each one orchestrates the domain code, and
-what the domain needs from outside, the database and the LLM calls, is injected into it
-as an adapter.
+I chose a hexagonal design. The front end is separate. The back end's entry points are
+use cases. Each one orchestrates the domain code, and whatever the domain needs from
+outside (the database, the LLM calls) is injected into it as an adapter.
 
 I made it very explicit that the domain model, designed the DDD way, had zero
 dependencies. Every third-party service sat behind an adapter. The stack was Next.js,
@@ -53,7 +52,7 @@ generic runtime. Each exam is a level: data, written against an API the engine k
 Under the hood an exam is a tree.
 
 A new kind of exam comes in as a "DLC", a definition that meets the engine's DLC
-contract. That is how we added many APs, the MCAT and others to the SAT and the PSAT.
+contract. That's how we added many APs, the MCAT and others to the SAT and the PSAT.
 
 The engine also has a plugin system. Its shell exposes a context and an API to each
 plugin. The [AI tutor](#the-ai-tutor-a-plugin-that-acts-on-the-exam) is one.
@@ -63,8 +62,8 @@ plugin. The [AI tutor](#the-ai-tutor-a-plugin-that-acts-on-the-exam) is one.
 With the engine and the DLC contract in place, I designed the contentinator: a content
 generation system that takes any one exam definition and generates exams en masse.
 
-It has a pipeline abstraction. Each piece of content to make is a job, and the pipeline
-runs the job through generation and then a verification loop.
+The idea is a pipeline. Each piece of content to make is a job, and the job goes through
+generation and then a verification loop.
 
 The verification loop is two LLMs. The generator writes. The gladiator is instructed to
 be adversarial and critical, and it judges against rubrics for exams that I gathered
@@ -80,7 +79,7 @@ The contentinator ran almost entirely on its own. It produced batches of 100 exa
 two months, nearly $296,000 less than writing them by hand would have cost. We were aiming at the
 largest exam and question bank in the world.
 
-A question's life did not end at approval. We tracked each question's lifetime, so we
+A question's life didn't end at approval. We tracked each question's lifetime, so we
 could gather feedback after it went live. I built the feedback system: it records which
 question a student was on when they sent feedback, so a complaint is tied to that
 question.

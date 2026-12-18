@@ -2,8 +2,10 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { getAllPosts, getPost, readPosts } from "@/content/posts";
-import { getAllWork, getWork, readWork } from "@/content/work";
+import { isDraftSource } from "@/content/drafts";
+import { getAllPosts, getPagePosts, getPost, readPosts } from "@/content/posts";
+import { getAllWork, getPageWork, getWork, readWork } from "@/content/work";
+import { publicToys, shownToys } from "@/toys/registry";
 import { getAbout, getNow } from "@/content/pages";
 import { renderMarkdown } from "@/content/Markdown";
 import { mdxPlain } from "@/seo/twins";
@@ -69,7 +71,7 @@ describe("work", () => {
 
   it("has exactly the real work pages", () => {
     expect(getAllWork().map((w) => w.slug).sort()).toEqual(
-      ["lumen", "plain-engine", "the-lone-wander", "twinteraction", "whiz-study"],
+      ["lumen", "plain-engine", "the-lone-wander", "twinteraction", "watercolor-simulator", "whiz-study"],
     );
   });
 });
@@ -104,7 +106,7 @@ describe("about and now", () => {
 // exists. The check reads the rendered HTML, so it sees
 // exactly what ships, including Hashnode images fixed up by the pipeline.
 
-type Known = { posts: Set<string>; work: Set<string> };
+type Known = { posts: Set<string>; work: Set<string>; toys: Set<string> };
 
 const STATIC_ROUTES = new Set([
   "/",
@@ -112,16 +114,22 @@ const STATIC_ROUTES = new Set([
   "/work",
   "/about",
   "/cv",
-  "/work-with-me",
   "/rss.xml",
   "/llms.txt",
   "/sitemap.xml",
 ]);
 
-function knownTargets(): Known {
+/**
+ * What a page may link to. A published page links only to what production has:
+ * published posts and work, released toys. A draft may also link to other
+ * drafts and to toys not released yet, which go public with it.
+ */
+function knownTargets(draft = false): Known {
+  const slugs = (list: { slug: string }[]) => new Set(list.map((item) => item.slug));
   return {
-    posts: new Set(getAllPosts().map((p) => p.slug)),
-    work: new Set(getAllWork().map((w) => w.slug)),
+    posts: slugs(draft ? getPagePosts() : getAllPosts()),
+    work: slugs(draft ? getPageWork() : getAllWork()),
+    toys: slugs((draft ? shownToys({}) : publicToys()).map(({ toy }) => toy.manifest)),
   };
 }
 
@@ -131,10 +139,10 @@ function brokenReason(ref: string, known: Known): string | null {
   if (!ref.startsWith("/")) return "relative path (use an absolute path from the site root)";
   const pathname = ref.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1");
   if (STATIC_ROUTES.has(pathname)) return null;
-  const route = pathname.match(/^\/(blog|work)\/([^/.]+?)(\.md)?$/);
+  const route = pathname.match(/^\/(blog|work|toys)\/([^/.]+?)(\.md)?$/);
   if (route) {
     const [, section, slug] = route;
-    const set = section === "blog" ? known.posts : known.work;
+    const set = section === "blog" ? known.posts : section === "work" ? known.work : known.toys;
     return set.has(slug) ? null : `no ${section} page "${slug}"`;
   }
   return existsSync(path.join(root, "public", decodeURIComponent(pathname))) ? null : "file missing in public/";
@@ -190,8 +198,9 @@ describe("references in the real content", () => {
   it(
     "has no missing images or broken internal links",
     async () => {
-      const known = knownTargets();
-      const problems = (await Promise.all(contentFiles().map((f) => brokenReferences(f, known)))).flat();
+      const [published, draft] = [knownTargets(), knownTargets(true)];
+      const known = (f: string) => (isDraftSource(readFileSync(f, "utf8")) ? draft : published);
+      const problems = (await Promise.all(contentFiles().map((f) => brokenReferences(f, known(f))))).flat();
       expect(problems).toEqual([]);
     },
     30_000,

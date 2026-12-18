@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>One API, many clients</title>
+    <script>
+      // Widget contract (README.md): the host picks the theme in the address.
+      if (/[#&]theme=print\b/.test(location.hash)) document.documentElement.dataset.theme = "print";
+    </script>
+    <style>
+      /* The briefs page's colours (briefs.html), dark only as the page is. Inline: the
+         demo is self-contained and requests nothing (it runs in a sandboxed frame). */
+      :root { color-scheme: dark; --bg: #1b1d23; --page: #2a2e36; --text: #d7dae0; --strong: #fff; --muted: #8b919c;
+        --line: #3b4252; --accent: #61afef; --on-accent: #10131a; --good: #7ec699; --warn: #e5c07b; --bad: #e06c75; --water: #4a6c8c; }
+      /* The site's palette (jrlgs.dev, light), picked by #theme=print (README.md). */
+      :root[data-theme="print"] { color-scheme: light; --bg: #e4e8ea; --page: #eef1f2; --text: #0b0c0e; --strong: #0b0c0e;
+        --muted: #5b6169; --line: #bcc2c6; --accent: #b8300a; --on-accent: #fff; --good: #2e7d4f; --warn: #8a5a00;
+        --bad: #b3261e; --water: #5b86b0; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+      .fig { margin: 0; display: flex; flex-direction: column; }
+      .fig-head { padding: 5px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+      .fig canvas { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: default; }
+      .fig-read { padding: 6px 14px; font-size: 14px; border-top: 1px solid var(--line); }
+      .fig-read b { color: var(--strong); } .ok { color: var(--good); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
+      .fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 14px 12px; font-size: 14px; }
+      .fig-row button { font: inherit; color: var(--text); background: var(--page); border: 1px solid var(--line);
+        border-radius: 5px; padding: 4px 12px; cursor: pointer; }
+      .fig-row button.go { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+      .fig-row label { display: flex; align-items: center; gap: 6px; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <!-- A concept demo for the essay: what each client asks of the API, and what the API keeps to itself. The calls are the API's own names (src/core/api.ts) and each client's list is what its code calls. -->
+    <main>
+      <figure class="fig">
+        <div class="fig-head">Pick a client. The slab in the middle is all it can see of the simulator.</div>
+        <canvas id="view" width="760" height="520" role="img" aria-label="Four clients on top, the API as a slab under them with its calls, and under it the simulation: the solver stack, the fields and the GPU."></canvas>
+        <div class="fig-read" id="read" aria-live="polite"></div>
+        <div class="fig-row"><button type="button" data-k="0">The painting app</button><button type="button" data-k="1">The card on this page</button><button type="button" data-k="2">The demos in the text</button><button type="button" data-k="3">A tablet app</button></div>
+      </figure>
+    </main>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("view"), ctx = canvas.getContext("2d");
+      const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+      const mix = (a, b, t) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * Math.max(0, Math.min(1, t)))).join(" ")})`;
+      const paper = rgb("#f7f5ec");
+      // A grid lying on the table: g = { x, y, nx, ny, cw, ch, skew }, px.
+      const at = (g, x, y) => [g.x + (g.ny - y) * g.skew + x * g.cw, g.y + y * g.ch];
+      function quad(g, x, y, w, h) {
+        ctx.beginPath(); [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].forEach(([a, b], k) => ctx[k ? "lineTo" : "moveTo"](...at(g, a, b))); ctx.closePath();
+      }
+      function grid(g, colour, edge = css("--muted"), wide = 1) {
+        for (let y = 0; y < g.ny; y++) for (let x = 0; x < g.nx; x++) { quad(g, x, y, 1, 1); ctx.fillStyle = colour(x, y); ctx.fill(); ctx.strokeStyle = css("--line"); ctx.lineWidth = 0.75; ctx.stroke(); }
+        quad(g, 0, 0, g.nx, g.ny); ctx.strokeStyle = edge; ctx.lineWidth = wide; ctx.stroke();
+      }
+      // A phone shows this at half its size: fewer words there, and bigger.
+      const small = innerWidth < 480;
+      const words = (s, x, y, o = {}) => { ctx.textAlign = o.align ?? "left"; ctx.fillStyle = o.colour ?? css("--strong"); ctx.font = `${o.weight ?? 400} ${Math.round((o.size ?? 15) * (small ? 1.5 : 1))}px ${o.mono ? "ui-monospace, Menlo, monospace" : "system-ui, sans-serif"}`; ctx.fillText(s, x, y); };
+      const wipe = () => { ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, canvas.width, canvas.height); };
+      const calls = [["createSheet", "a sheet of paper"], ["brush.move", "where the hand is"], ["step", "some time goes by"], ["render", "the picture, back"], ["chooseSolvers", "which physics runs"], ["showField", "a field, not the paint"], ["tune", "any of its numbers"], ["setRoom", "the air around it"], ["save, openSheet", "a sheet as a file"]];
+      const clients = [
+        { name: ["The painting", "app"], uses: [0, 1, 2, 3, 6, 7, 8], says: "A desk, a pile of sheets, a mixing plate and all the brushes. Only its engineering drawer gets to look under the slab." },
+        { name: ["The card on", "this page"], uses: [0, 1, 2, 3, 4, 5, 6, 7], says: "One postcard, and the buttons in the text. It plays its scenes with the same calls your hand uses." },
+        { name: ["The demos in", "the text"], uses: [0, 1, 2, 3, 4, 5, 6, 7], says: "Up to four sheets under one hand. The same stroke goes to each, so only what's different shows." },
+        { name: ["A tablet app", "(next)"], uses: [0, 1, 2, 3, 4], says: "Not built yet. It would choose a lighter stack, and the rest of the calls stay the same.", next: true },
+      ];
+      let k = 0, t = 0;
+      const slab = (y, h, depth, fill, edge) => { // a board seen from the front and a bit above
+        const x0 = 24, x1 = 736, lean = 34;
+        ctx.fillStyle = fill; ctx.strokeStyle = edge; ctx.lineWidth = 1.25;
+        ctx.beginPath(); ctx.moveTo(x0 + lean, y); ctx.lineTo(x1 - lean, y); ctx.lineTo(x1, y + h); ctx.lineTo(x0, y + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.rect(x0, y + h, x1 - x0, depth); ctx.fill(); ctx.stroke();
+      };
+      const spot = (j) => ({ x: 46 + j * 174, y: 18, w: 146, h: 70 });
+      const chip = (c) => ({ x: 64 + (c % 3) * 216, y: 178 + Math.floor(c / 3) * 48 });
+      function draw() {
+        wipe();
+        const accent = css("--accent"), muted = css("--muted"), strong = css("--strong"), me = clients[k];
+        // The simulation, in layers under the slab.
+        const under = [["The solver stack", "ten solvers, in order"], ["The fields", "water, pigment, gum, damp air"], ["The GPU", "and a twin of every solver on the CPU"]];
+        for (let u = 2; u >= 0; u--) { const y = 372 + u * 42; slab(y, 24, 12, css("--bg"), css("--line")); words(under[u][0], 74, y + 18, { weight: 600, colour: muted }); if (!small) words(under[u][1], 686, y + 18, { align: "right", colour: muted }); }
+        slab(150, 178, 14, css("--page"), strong);
+        words("the API", 686, 170, { align: "right", mono: true, size: 13, colour: muted });
+        clients.forEach((c, j) => {
+          const s = spot(j), on = j === k, mid = s.x + s.w / 2;
+          ctx.setLineDash(c.next ? [6, 4] : []); ctx.fillStyle = on ? accent : css("--page"); ctx.strokeStyle = on ? accent : css("--line"); ctx.lineWidth = on ? 2 : 1.25; ctx.beginPath(); ctx.rect(s.x, s.y, s.w, s.h); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+          c.name.forEach((line, n) => words(line, mid, s.y + (small ? 30 + n * 25 : 31 + n * 20), { align: "center", weight: 600, size: small ? 15 : 16, colour: on ? css("--on-accent") : strong }));
+          if (!on) return;
+          // The stroke goes down, the picture comes back.
+          for (const [dx, down] of [[-16, true], [16, false]]) {
+            ctx.strokeStyle = ctx.fillStyle = accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mid + dx, s.y + s.h + 6); ctx.lineTo(mid + dx, 146); ctx.stroke();
+            const u = (t * 0.6 + (down ? 0 : 0.5)) % 1, y0 = s.y + s.h + 8, y1 = 144; ctx.beginPath(); ctx.arc(mid + dx, down ? y0 + u * (y1 - y0) : y1 - u * (y1 - y0), 4.5, 0, 7); ctx.fill();
+          }
+          words("strokes", mid - 26, 128, { align: "right", size: small ? 11 : 13, colour: muted }); words("picture", mid + 26, 128, { size: small ? 11 : 13, colour: muted });
+        });
+        calls.forEach(([name, what], c) => {
+          const p = chip(c), on = me.uses.includes(c);
+          if (on) { ctx.fillStyle = accent; ctx.fillRect(p.x - 10, p.y + 1, 3, 34); }
+          words(name, p.x, p.y + (small ? 25 : 14), { mono: true, size: 15, weight: on ? 600 : 400, colour: on ? strong : css("--line") });
+          if (!small) words(what, p.x, p.y + 33, { size: 14, colour: on ? muted : css("--line") });
+        });
+        $("read").textContent = me.says;
+        document.querySelectorAll("[data-k]").forEach((b) => b.classList.toggle("go", +b.dataset.k === k));
+      }
+      document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => { k = +b.dataset.k; draw(); }));
+      canvas.addEventListener("click", (e) => { const r = canvas.getBoundingClientRect(), x = ((e.clientX - r.left) * canvas.width) / r.width, y = ((e.clientY - r.top) * canvas.height) / r.height; const j = clients.findIndex((_, n) => { const s = spot(n); return x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h; }); if (j >= 0) { k = j; draw(); } });
+      let last = 0;
+      function tick(now) { t += Math.min(0.1, (now - last) / 1000); last = now; draw(); requestAnimationFrame(tick); }
+      draw(); if (!still) requestAnimationFrame(tick);
+      addEventListener("resize", () => draw());
+    </script>
+    <script>
+      // Widget contract (README.md): report this page's height to the host frame.
+      if (parent !== window)
+        new ResizeObserver(() => parent.postMessage({ type: "concept:height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
+    </script>
+  </body>
+</html>

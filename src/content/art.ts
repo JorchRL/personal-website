@@ -139,7 +139,7 @@ export function paperPlain(painting: Pick<Painting, "paper">): string {
 export function mediumLabel(painting: Pick<Painting, "paints" | "medium">): string {
   if (painting.medium) return painting.medium;
   const gouache = (painting.paints ?? []).some((key) => paints[key].medium === "gouache");
-  return gouache ? "Watercolour and gouache" : "Watercolour";
+  return gouache ? "Watercolor and gouache" : "Watercolor";
 }
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -164,7 +164,7 @@ export function summary(p: Painting): string {
 export function paintsLines(): string[] {
   const groups = new Map<string, string[]>();
   for (const paint of Object.values(paints)) {
-    const kind = `${paint.maker} ${paint.medium === "watercolour" ? "watercolours" : paint.medium}`;
+    const kind = `${paint.maker} ${paint.medium === "watercolor" ? "watercolors" : paint.medium}`;
     groups.set(kind, [...(groups.get(kind) ?? []), paint.name]);
   }
   // One paint of its kind reads as a name ("Royal Talens white gouache" if one were called so); more, as a list.

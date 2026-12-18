@@ -172,9 +172,9 @@ describe("the build gate and drafts", () => {
     }
   });
 
-  it("passes a local build and says the draft is rendered but listed nowhere", () => {
+  it("passes a local build and says the draft is rendered off production only", () => {
     const local = run({});
     expect(local.status).toBe(0);
-    expect(local.stdout).toContain("rendered at their URLs and listed nowhere");
+    expect(local.stdout).toContain("rendered and marked, off production only");
   });
 });

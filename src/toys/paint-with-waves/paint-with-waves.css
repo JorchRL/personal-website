@@ -1,0 +1,17 @@
+/* The live game's box. Imported by Live.tsx, so it loads with the live part. */
+@layer components {
+  .waves-host {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    /* Around a level's plate, as in the toys project's shell. */
+    background: #1b1c20;
+  }
+
+  .waves-host > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}

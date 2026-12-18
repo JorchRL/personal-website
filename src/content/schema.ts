@@ -34,6 +34,10 @@ export const workFrontmatter = z.object({
   stack: z.array(z.string()),
   description: z.string().min(1),
   order: z.number().int(),
+  /** The slug of the post that is this project's page: its row on /work opens it, and /work/<slug> doesn't exist. */
+  essay: z.string().min(1).optional(),
+  /** Not published yet: a page and a row only where drafts are built, as a post's (src/content/drafts.ts). */
+  draft: z.boolean().optional(),
   links: z.array(z.object({ label: z.string().min(1), href: z.string().min(1) })).optional(),
   /** Who built it: "Solo", or the team's size. */
   team: z.string().min(1).optional(),
@@ -117,7 +121,7 @@ export const artFrontmatter = z
     prints: z.url({ protocol: /^https$/, error: "must be an https:// link" }).optional(),
     /**
      * A dummy painting, not his: a TODO saying so. While it is here the TODO
-     * gate fails a production build (CLAUDE.md, How to add a painting).
+     * gate fails a production build (docs/guides/paintings.md).
      */
     placeholder: todo.optional(),
   })

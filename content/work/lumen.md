@@ -28,20 +28,20 @@ figure:
 
 Lumen is a tutor with a map. You name a topic, or paste a syllabus. Lumen breaks it into
 concepts, works out what comes before what, and teaches you one concept at a time. It
-always says why this concept is next, and it keeps what you already know. Lumen is its
-working name, and the tutor's face: an axolotl.
+always says why this concept is next, and it keeps what you already know. Lumen is the working
+name, and also the tutor's face (an axolotl).
 
-It is my own project, started in October 2026. It is a working prototype: verified end
-to end offline, and once against a live model. No real learner has used it yet.
+It's my own project, and I started it in October 2026. It's a working prototype, verified
+end to end offline and once against a live model. No real learner has used it yet.
 
-## Why I am building it
+## Why I'm building it
 
 Before software I did research on creativity, within cognitive science. At
 [Whiz.Study](/work/whiz-study) I designed a learning platform: an
 [exam engine](/work/whiz-study#the-exam-engine-one-runtime-exams-as-data), lessons and
-an AI tutor. Modelling what each student knows, to tailor what they learn next, was
-discussed there but never built. Lumen is that idea, and it is entirely mine. It is a
-clean-room project: it uses only general, public patterns.
+an AI tutor. We discussed modeling what each student knows, to tailor what they learn next, but
+it was never built. Lumen is that idea, and it's entirely mine. It's a clean-room project,
+so it uses only general, public patterns.
 
 Most AI tutors are a chat box with a system prompt. They answer from scratch every time,
 forget yesterday, and have no model of the subject or of you. Lumen keeps two explicit
@@ -97,7 +97,7 @@ commits, 173 briefs and 19 architecture decisions.
 The architecture is a modular monolith in Kotlin. The domain is pure Kotlin with zero
 dependencies. Use cases are the only entry points, and the web app, a command line and
 MCP (so an agent such as Claude Code can be your tutor) are three thin doors onto them,
-generated from one catalogue. Expected failures are values, not exceptions. Any LLM
+generated from one catalog. Expected failures are values, not exceptions. Any LLM
 call can be recorded and replayed, so the whole system runs offline.
 
 ## Where it stands
@@ -117,9 +117,3 @@ call can be recorded and replayed, so the whole system runs offline.
 | A first run with real learners and a real model | Next |
 | The first deploy | Next |
 | A version for schools | On paper only |
-
-## Known problems
-
-- It has not been measured with real learners, or against a plain chat tutor. That
-  measurement is the next milestone.
-- There are no mobile apps and no teams yet.

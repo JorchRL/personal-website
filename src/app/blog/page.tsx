@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAllPosts, type Post } from "@/content/posts";
+import { getPagePosts, type Post } from "@/content/posts";
 import { TodoText } from "@/content/TodoText";
 import { pageMetadata } from "@/seo/metadata";
 import { formatDayMonth, yearOf } from "@/ui/format";
@@ -8,7 +8,7 @@ import { sheetLabel } from "@/ui/sections";
 
 export const metadata = pageMetadata({
   title: "Blog",
-  description: "Posts by Jorge Romero on code, maths, design and learning to build software.",
+  description: "Posts by Jorge Romero on code, math, design and learning to build software.",
   path: "/blog",
 });
 
@@ -33,7 +33,8 @@ function byYear(posts: Post[]): [number, Post[]][] {
 }
 
 export default function BlogIndex() {
-  const posts = getAllPosts();
+  // Off production the drafts are listed too, marked, so they can be found.
+  const posts = getPagePosts();
   const years = posts.map((p) => yearOf(p.date));
   const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : "";
 
@@ -50,7 +51,7 @@ export default function BlogIndex() {
           </>
         }
         title="Blog"
-        lead="Code, maths, design and learning to build software."
+        lead="Code, math, design and learning to build software."
         side={<p>First published at blog.jrlgs.dev. Every post is also plain markdown: add .md to its address.</p>}
       />
 
@@ -71,6 +72,12 @@ export default function BlogIndex() {
                   </time>
                   <span className="ti">
                     <TodoText text={post.title} />
+                    {post.draft && (
+                      <>
+                        {" "}
+                        <mark className="draft-mark">Draft</mark>
+                      </>
+                    )}
                     <span className="ds">
                       <TodoText text={post.description} />
                     </span>

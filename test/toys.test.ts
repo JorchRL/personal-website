@@ -4,8 +4,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { getAllPosts } from "@/content/posts";
+import { describe, expect, it, vi } from "vitest";
+import { getAllPosts, getPagePosts } from "@/content/posts";
 import ToysIndex from "@/app/toys/page";
 import ToyPage, { generateMetadata } from "@/app/toys/[slug]/page";
 import { shownToys, toys } from "@/toys/registry";
@@ -49,11 +49,18 @@ describe("a toy's page", () => {
     }
   });
 
-  it("says the ripple tank was built with Claude Code", async () => {
-    expect(await page("ripple-tank")).toContain("Built with Claude Code.");
+  it("says Paint with waves was built with Claude Code", async () => {
+    expect(await page("paint-with-waves")).toContain("Built with Claude Code.");
   });
 
-  it("links to its post only once there is one", async () => {
+  it("links to its post, a draft only where drafts are built", async () => {
+    const draft = getPagePosts().find((p) => p.draft);
+    if (draft) {
+      expect(renderToStaticMarkup(ToyPost({ slug: draft.slug }))).toContain(`href="/blog/${draft.slug}"`);
+      vi.stubEnv("VERCEL_ENV", "production");
+      expect(ToyPost({ slug: draft.slug })).toBeNull();
+      vi.unstubAllEnvs();
+    }
     const post = getAllPosts()[0];
     expect(renderToStaticMarkup(ToyPost({ slug: post.slug }))).toContain(`href="/blog/${post.slug}"`);
     expect(ToyPost({ slug: "no-such-post" })).toBeNull();
@@ -78,7 +85,7 @@ describe("an unreleased toy, off production", () => {
 });
 
 describe("a toy's live part", () => {
-  it("starts only on a click: every face uses RunSlot, none LiveSlot", async () => {
+  it("starts from a Run button over its still: every face uses RunSlot, none LiveSlot", async () => {
     const { readFileSync } = await import("node:fs");
     for (const { toy } of toys.filter((l) => !l.devOnly)) {
       const text = readFileSync(path.join(TOYS_DIR, toy.manifest.slug, "index.tsx"), "utf8");

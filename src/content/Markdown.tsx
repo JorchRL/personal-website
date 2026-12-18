@@ -20,6 +20,7 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { createCssVariablesTheme } from "shiki";
 import { unified, type PluggableList } from "unified";
+import { editing, sourceLines } from "@/edit/source-lines";
 import { headingId } from "./slug";
 import { matchTodos } from "./todos";
 
@@ -49,6 +50,7 @@ const base = () => unified()
   .use(() => hashnodeMentions)
   .use(remarkRehype, { allowDangerousHtml: true })
   .use(rehypeRaw)
+  .use(editing ? [() => sourceLines] : [])
   .use(() => plainHtml)
   .use(() => namedImageLinks)
   .use(() => onePageTitle)
@@ -67,6 +69,7 @@ const processor = base().use(rehypeStringify);
  * are left out: MDX posts are new.
  */
 export const mdxRehypePlugins: PluggableList = [
+  ...(editing ? [() => sourceLines] : []),
   () => plainHtml,
   () => namedImageLinks,
   () => onePageTitle,

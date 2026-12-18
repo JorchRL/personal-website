@@ -1,9 +1,9 @@
-// /about: who Jorge is (content/about.md), then the roles he fits at a game
-// studio, the skills table, why games, and how to hire him
+// /about: who Jorge is (content/about.md), then the roles he would fit in a
+// team, the skills table, and how to reach him
 // (content/about.ts, content/hire.ts).
 
 import Link from "next/link";
-import { studioRoles, studioRolesNote, whyGames } from "@content/about";
+import { teamRoles, teamRolesNote } from "@content/about";
 import { hire } from "@content/hire";
 import { home } from "@content/home";
 import { site } from "@content/site";
@@ -40,7 +40,7 @@ export default function AboutPage() {
         label={sheetLabel("/about")}
         status={<span className="status">{site.availability}</span>}
         title="About"
-        lead={site.roles}
+        lead={site.role}
       />
       <div className="article-body grid">
         <aside className="margin mono" aria-label="Facts">
@@ -68,9 +68,9 @@ export default function AboutPage() {
       </div>
 
       <section className="sec" aria-labelledby="h-roles">
-        <SectionHead no="01" id="roles" title="Roles I fit at a studio" note={studioRolesNote} />
+        <SectionHead no="01" id="roles" title="Roles I'd fit in a team" note={teamRolesNote} />
         <ol className="ab-roles">
-          {studioRoles.map((r, i) => (
+          {teamRoles.map((r, i) => (
             <li key={r.role} id={roleId(r.role)}>
               <span className="n">{sub("01", i)}</span>
               <h3>{r.role}</h3>
@@ -126,19 +126,17 @@ export default function AboutPage() {
         </table>
       </section>
 
-      <section className="sec" aria-labelledby="h-why">
-        <SectionHead no="03" id="why" title="Why games" />
-        <p className="ab-why">
-          <TodoText text={whyGames} />
-        </p>
-      </section>
-
-      <section className="sec" aria-labelledby="h-hire">
-        <SectionHead no="04" id="hire" title="How to hire me" />
+      <section className="sec" aria-labelledby="h-contact">
+        <SectionHead no="03" id="contact" title="Contact" />
         <dl className="ab-hire">
           <div>
-            <dt>Contract</dt>
-            <dd>{hire.route}</dd>
+            <dt>Write to</dt>
+            <dd>
+              <a className="ab-mail" href={`mailto:${site.email}`}>
+                {site.email}
+              </a>{" "}
+              <span className="ab-include">{home.include}</span>
+            </dd>
           </div>
           <div>
             <dt>Time zone</dt>
@@ -153,13 +151,8 @@ export default function AboutPage() {
             </dd>
           </div>
           <div>
-            <dt>Write to</dt>
-            <dd>
-              <a className="ab-mail" href={`mailto:${site.email}`}>
-                {site.email}
-              </a>{" "}
-              <span className="ab-include">{home.include}</span>
-            </dd>
+            <dt>Contract</dt>
+            <dd>{hire.route}</dd>
           </div>
         </dl>
         <div className="ab-end grid">
@@ -169,9 +162,6 @@ export default function AboutPage() {
             </a>
             <Link className="btn" href="/cv" prefetch={false}>
               CV <span className="k" aria-hidden="true">↗</span>
-            </Link>
-            <Link className="btn" href="/work-with-me" prefetch={false}>
-              Contract work <span className="k" aria-hidden="true">↗</span>
             </Link>
           </p>
           <div className="ab-profiles">

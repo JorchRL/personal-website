@@ -85,7 +85,7 @@ export function describer({
 }: {
   postUrl: string;
   /** A post's own components that write their own plain text, by name. */
-  own?: Record<string, (props: Record<string, string>) => string>;
+  own?: Record<string, (props: Record<string, string>, children: string) => string>;
 }): Describe {
   const line = (what: string, url: string) => `${what} — ${url}`;
   const generic = line(INTERACTIVE, postUrl);
@@ -106,7 +106,7 @@ export function describer({
       }
       default:
         if (/^[a-z]/.test(name)) return children;
-        if (own && Object.hasOwn(own, name)) return own[name](props);
+        if (own && Object.hasOwn(own, name)) return own[name](props, children);
         return children || generic;
     }
   };

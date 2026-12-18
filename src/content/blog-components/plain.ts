@@ -4,10 +4,13 @@
 // post: its face is rendered from the same data (src/content/mdx-components.tsx).
 // No React here.
 
+import { essayPlain } from "./essay/plain";
 import { plain as guidedBuilding } from "./learning-by-guided-building-with-ai/plain";
 
-type Plain = Record<string, (props: Record<string, string>) => string>;
+type Plain = Record<string, (props: Record<string, string>, children: string) => string>;
 
 export const postPlain: Record<string, Plain> = {
   "learning-by-guided-building-with-ai": guidedBuilding,
+  "paint-with-waves": essayPlain,
+  "watercolor-on-the-gpu": essayPlain,
 };

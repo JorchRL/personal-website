@@ -36,11 +36,11 @@ describe("widget registry", () => {
   });
 
   it("puts the home document's widgets in the order a phone shows them", () => {
-    expect(widgets.map((w) => w.manifest.slug)).toEqual(["intro", "showcase", "doors", "contact"]);
+    expect(widgets.map((w) => w.manifest.slug)).toEqual(["intro", "showcase", "contact"]);
   });
 
-  it("numbers the home document's sections 01 to 03", () => {
-    expect(sections().map((s) => `${s.no} ${s.title}`)).toEqual(["01 Showcase", "02 Two doors", "03 Contact"]);
+  it("numbers the home document's sections in order", () => {
+    expect(sections().map((s) => `${s.no} ${s.title}`)).toEqual(["01 Showcase", "02 Contact"]);
     const ids = sections().map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -54,7 +54,7 @@ describe("widget registry", () => {
 
   it("lists only the site's pages in the sitemap", () => {
     const paths = sitemap().map((entry) => new URL(entry.url).pathname);
-    for (const p of paths) expect(p).toMatch(/^\/(work(\/[a-z0-9-]+)?|art(\/[a-z0-9-]+)?|blog(\/[a-z0-9-]+)?|about|cv|work-with-me)?$/);
-    expect(paths).toEqual(expect.arrayContaining(["/", "/work", "/art", "/blog", "/about", "/cv", "/work-with-me"]));
+    for (const p of paths) expect(p).toMatch(/^\/(work(\/[a-z0-9-]+)?|art(\/[a-z0-9-]+)?|blog(\/[a-z0-9-]+)?|about|cv)?$/);
+    expect(paths).toEqual(expect.arrayContaining(["/", "/work", "/art", "/blog", "/about", "/cv"]));
   });
 });

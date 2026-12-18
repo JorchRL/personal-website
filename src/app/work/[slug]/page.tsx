@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cvEntryPath, cvSlugs } from "@/content/cv";
-import { getAllWork, getWork, type Work } from "@/content/work";
+import { getPageWork, getWorkRows, workHref, type Work } from "@/content/work";
 import { Markdown } from "@/content/Markdown";
+import { Editable } from "@/edit/Editable";
 import { TodoText } from "@/content/TodoText";
 import { breadcrumbJsonLd } from "@/seo/jsonld";
 import { pageMetadata } from "@/seo/metadata";
@@ -19,11 +20,12 @@ type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getAllWork().map((work) => ({ slug: work.slug }));
+  return getPageWork().map((work) => ({ slug: work.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const work = getWork((await params).slug);
+  const { slug } = await params;
+  const work = getPageWork().find((w) => w.slug === slug);
   if (!work) return {};
   return pageMetadata({
     title: work.title,
@@ -31,13 +33,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/work/${work.slug}`,
     markdown: `/work/${work.slug}.md`,
     image: `/work/${work.slug}/opengraph-image`,
+    noindex: work.draft,
   });
 }
 
 export default async function WorkPage({ params }: Props) {
   const { slug } = await params;
-  const all = getAllWork();
-  const index = all.findIndex((w) => w.slug === slug);
+  const all = getWorkRows();
+  const index = all.findIndex((w) => w.slug === slug && !w.essay);
   const work = all[index];
   if (!work) notFound();
   const next = all[(index + 1) % all.length];
@@ -57,7 +60,16 @@ export default async function WorkPage({ params }: Props) {
             <Link href="/work">Work</Link> / 1.{index + 1} of {all.length}
           </>
         }
-        status={<TodoText text={work.period} />}
+        status={
+          <>
+            {work.draft && (
+              <>
+                <mark className="draft-mark">Draft</mark> not published ·{" "}
+              </>
+            )}
+            <TodoText text={work.period} />
+          </>
+        }
         title={<TodoText text={work.title} />}
         titleClass={work.title.length < 16 ? "short" : ""}
         fit={work.title}
@@ -91,6 +103,7 @@ export default async function WorkPage({ params }: Props) {
         </aside>
         <Prose>
           <Markdown source={work.body} headingIds />
+          <Editable file={`content/work/${work.slug}.md`} />
         </Prose>
       </div>
 
@@ -101,7 +114,7 @@ export default async function WorkPage({ params }: Props) {
           <ul className="grid">
             <li>
               <span className="label">Next project →</span>
-              <Link href={`/work/${next.slug}`}>
+              <Link href={workHref(next)}>
                 <TodoText text={next.title} />
               </Link>
             </li>

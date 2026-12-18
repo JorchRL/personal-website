@@ -1,5 +1,5 @@
 // /toys is hidden on a Vercel production deploy until it is ready (src/ui/sections.ts,
-// toysShown; CLAUDE.md, "Hiding /toys"): no link to it, no machine form names it,
+// toysShown; docs/guides/toys.md): no link to it, no machine form names it,
 // its routes are a 404, and the sheets after it move up a number. Everywhere else
 // (pnpm dev, a local build, a preview) it is there, Sheet 03.
 
@@ -23,6 +23,9 @@ import { publicToys, shownToys, toys } from "@/toys/registry";
 import { Footer } from "@/ui/Footer";
 import { Header } from "@/ui/Header";
 import { released } from "@/toys/released";
+// @ts-expect-error -- the copy Next matches with, which ships no types
+import { pathToRegexp } from "next/dist/compiled/path-to-regexp";
+import { hiddenToyFiles } from "../next.config";
 import { sections, sheetLabel, shownSections, toysShown } from "@/ui/sections";
 
 const head = () => renderToStaticMarkup(createElement(Header)) + renderToStaticMarkup(createElement(Footer));
@@ -38,6 +41,23 @@ const notFoundDigest = (run: () => unknown) => {
 
 afterEach(() => vi.unstubAllEnvs());
 
+describe("a toy's files in public/toys/", () => {
+  const hidden = (file: string, env: string, shown: string[]) =>
+    hiddenToyFiles({ VERCEL_ENV: env }, shown).some(({ source }) => pathToRegexp(source).test(`/toys/${file}`));
+
+  it("are a 404 on production until the toy is released, and only there", () => {
+    for (const file of ["cloth-tall.webp", "paint-with-waves.png", "constellations/sky.json"]) {
+      expect(hidden(file, "production", []), file).toBe(true);
+      expect(hidden(file, "production", ["orbits"]), file).toBe(true);
+      expect(hidden(file, "preview", []), file).toBe(false);
+    }
+    for (const file of ["cloth", "cloth-tall.webp", "cloth.png", "cloth@2x.png", "cloth/data.json"]) {
+      expect(hidden(file, "production", ["orbits", "cloth"]), file).toBe(false);
+    }
+    expect(hidden("clothes.png", "production", ["cloth"])).toBe(true);
+  });
+});
+
 // While no toy is released (src/toys/released.ts). Once one is, the block at the end checks that state.
 const anyReleased = released.length > 0;
 
@@ -52,11 +72,10 @@ describe.skipIf(anyReleased)("on a production deploy with no toy released, /toys
     expect(shownSections().map((s) => `${s.no} ${s.label}`)).toEqual(["01 Work", "02 Blog", "03 Art", "04 About"]);
     expect(head()).not.toContain('href="/toys');
     expect(head()).toContain('<sup aria-hidden="true">03</sup>Art');
-    expect(["/art", "/about", "/cv", "/work-with-me"].map((href) => sheetLabel(href))).toEqual([
+    expect(["/art", "/about", "/cv"].map((href) => sheetLabel(href))).toEqual([
       "Sheet 03 — Art",
       "Sheet 04 — About",
       "Sheet 05 — CV",
-      "Sheet 06 — Work with me",
     ]);
     expect(plateNo(0)).toBe("3.1");
   });
@@ -81,12 +100,11 @@ describe("locally and on a preview, /toys", () => {
     expect(shownSections()).toEqual(sections.map((s, i) => ({ ...s, no: String(i + 1).padStart(2, "0") })));
     expect(head()).toContain('href="/toys"');
     expect(head()).toContain('<sup aria-hidden="true">04</sup>Art');
-    expect(["/toys", "/art", "/about", "/cv", "/work-with-me"].map((href) => sheetLabel(href))).toEqual([
+    expect(["/toys", "/art", "/about", "/cv"].map((href) => sheetLabel(href))).toEqual([
       "Sheet 03 — Toys",
       "Sheet 04 — Art",
       "Sheet 05 — About",
       "Sheet 06 — CV",
-      "Sheet 07 — Work with me",
     ]);
     expect(plateNo(0)).toBe("4.1");
     expect(notFoundDigest(layout)).toBeUndefined();
@@ -108,11 +126,11 @@ describe("released toys", () => {
   it("are the only toys a production deploy shows and the machine forms list", () => {
     expect(slugs(shownToys(production, []))).toEqual([]);
     expect(slugs(publicToys([]))).toEqual([]);
-    expect(slugs(shownToys(production, ["ripple-tank"]))).toEqual(["ripple-tank"]);
-    expect(slugs(publicToys(["ripple-tank"]))).toEqual(["ripple-tank"]);
+    expect(slugs(shownToys(production, ["paint-with-waves"]))).toEqual(["paint-with-waves"]);
+    expect(slugs(publicToys(["paint-with-waves"]))).toEqual(["paint-with-waves"]);
     expect(slugs(shownToys(production, ["dot"]))).toEqual([]);
     expect(toysShown(production, [])).toBe(false);
-    expect(toysShown(production, ["ripple-tank"])).toBe(true);
+    expect(toysShown(production, ["paint-with-waves"])).toBe(true);
   });
 
   it("do not matter off production: every toy is shown", () => {
@@ -122,9 +140,9 @@ describe("released toys", () => {
   });
 
   it("each get a line in llms.txt, under Toys", () => {
-    const text = buildLlmsTxt([], [], [], publicToys(["ripple-tank"]).map(({ toy }) => toy.manifest));
+    const text = buildLlmsTxt([], [], [], publicToys(["paint-with-waves"]).map(({ toy }) => toy.manifest));
     expect(text).toContain("## Toys");
-    expect(text).toContain("- [Ripple tank](https://jrlgs.dev/toys/ripple-tank): ");
+    expect(text).toContain("- [Paint with waves](https://jrlgs.dev/toys/paint-with-waves): ");
     expect(buildLlmsTxt([], [], [])).not.toContain("## Toys");
   });
 });

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Late readback: planning substeps from an answer that arrives late</title>
+    <script>
+      // Widget contract (README.md): the host picks the theme in the address.
+      if (/[#&]theme=print\b/.test(location.hash)) document.documentElement.dataset.theme = "print";
+    </script>
+    <style>
+      /* The briefs page's colours, as in surface-flow.html. Inline: self-contained, no requests. */
+      :root {
+        color-scheme: dark;
+        --bg: #1b1d23; --page: #2a2e36; --text: #d7dae0; --strong: #fff; --muted: #8b919c;
+        --line: #3b4252; --accent: #61afef; --on-accent: #10131a; --good: #7ec699; --warn: #e5c07b; --bad: #e06c75;
+      }
+      /* The site's palette (jrlgs.dev, light), picked by #theme=print (README.md). */
+      :root[data-theme="print"] { color-scheme: light; --bg: #e4e8ea; --page: #eef1f2; --text: #0b0c0e; --strong: #0b0c0e;
+        --muted: #5b6169; --line: #bcc2c6; --accent: #b8300a; --on-accent: #fff; --good: #2e7d4f; --warn: #8a5a00;
+        --bad: #b3261e; --water: #5b86b0; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+      .fig { margin: 0; display: flex; flex-direction: column; }
+      .fig-head { padding: 5px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--warn); }
+      .fig canvas { display: block; width: 100%; height: auto; }
+      .fig-read { padding: 6px 14px; font-size: 14px; border-top: 1px solid var(--line); }
+      .fig-read b { color: var(--strong); }
+      .fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 14px 12px; font-size: 14px; }
+      .fig-row button { font: inherit; color: var(--text); background: var(--page); border: 1px solid var(--line);
+        border-radius: 5px; padding: 4px 12px; cursor: pointer; }
+      .fig-row button.go { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+      .fig-row .nums { margin-left: auto; color: var(--muted); font-size: 13px; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <!-- A concept demo for brief 14: the depth bound of src/sim/water/depthBound.ts, in
+         the order of paper.step (poll, addDabs, boundMm, planStep, record). The rule and
+         its constants are exact; the true depth is a toy curve and the substep count a
+         toy mapping, not planStep's. -->
+    <main>
+      <figure class="fig">
+        <div class="fig-head">planned depth = 1.5 × the highest reading of the last 30 frames + every dab since that reading</div>
+        <canvas id="chart" width="760" height="330" role="img" aria-label="Depth and substeps over the last 60 frames"></canvas>
+        <div class="fig-read" id="read" aria-live="polite"></div>
+        <div class="fig-row">
+          <button type="button" class="go" id="dab">Drop a dab</button>
+          <button type="button" id="play">Pause</button>
+          <button type="button" id="reset">Reset</button>
+          <span class="nums" id="nums"></span>
+        </div>
+      </figure>
+    </main>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("chart"), ctx = canvas.getContext("2d");
+      const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+      const HEADROOM = 1.5, WINDOW = 30, LAG = 3, DAB_MM = 0.4, VISIBLE = 60, FPS = 10;
+
+      // createDepthBound, as in depthBound.ts.
+      function createDepthBound() {
+        const dabs = new Map(), readings = [];
+        let latest = -1;
+        const addedAfter = (s) => { let sum = 0; for (const [k, d] of dabs) if (k > s) sum += d; return sum; };
+        return {
+          addDabs(s, d) { if (d > 0) dabs.set(s, (dabs.get(s) ?? 0) + d); },
+          addReading(s, mm) {
+            readings.push({ s, mm }); latest = Math.max(latest, s);
+            for (let k = readings.length - 1; k >= 0; k--) if (readings[k].s < latest - WINDOW) readings.splice(k, 1);
+            const keepAfter = Math.min(...readings.map((r) => r.s));
+            for (const k of dabs.keys()) if (k <= keepAfter) dabs.delete(k);
+          },
+          boundMm() {
+            if (readings.length === 0) return HEADROOM * addedAfter(-1);
+            return readings.reduce((b, r) => Math.max(b, HEADROOM * r.mm + addedAfter(r.s)), 0);
+          },
+        };
+      }
+      // Toy: a dab's peak spreads out to a quarter, with a small pile-up as it sloshes back.
+      // Dabs land in different places, so the deepest water is the highest of their peaks.
+      const peak = (age) => DAB_MM * Math.min(1, 0.25 + 0.75 * Math.exp(-age / 10) + 0.15 * Math.exp(-(((age - 20) / 5) ** 2)));
+      // Toy: deeper water needs more, shorter substeps (capped at 32, as planStep is).
+      const substepsFor = (mm) => Math.min(32, Math.max(1, Math.ceil(16 * Math.sqrt(mm))));
+
+      let bound, dabSteps, pending, frames, history, playing = true, acc = 0, last = 0;
+      function reset() { bound = createDepthBound(); dabSteps = []; pending = 0; frames = 0; history = []; }
+      const trueAt = (s) => dabSteps.reduce((m, d) => Math.max(m, d <= s ? peak(s - d) : 0), 0);
+
+      // One frame, in paper.step's order. history[s] is what step s planned and what the GPU then held.
+      function stepOnce() {
+        const s = frames;
+        if (s - LAG >= 0) bound.addReading(s - LAG, history[s - LAG].trueMm); // poll: a late answer arrives
+        const dabbed = pending > 0;
+        for (; pending > 0; pending--) dabSteps.push(s);
+        bound.addDabs(s, dabbed ? DAB_MM * dabSteps.filter((d) => d === s).length : 0);
+        const plannedMm = bound.boundMm(), oldMm = DAB_MM * dabSteps.length;
+        history.push({ plannedMm, oldMm, trueMm: trueAt(s), dabbed,
+          subs: substepsFor(plannedMm), oldSubs: substepsFor(oldMm) }); // the GPU runs the step, the probe records it
+        frames += 1;
+      }
+
+      const L = 44, R = 748, TOP = 30, BOT = 210, SUB_TOP = 250, SUB_BOT = 316, dx = (R - L) / VISIBLE;
+      function text(s, x, y, color, size = 11.5, align = "left") {
+        ctx.font = `${size}px system-ui, sans-serif`; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y);
+        return ctx.measureText(s).width;
+      }
+      function draw() {
+        ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const first = Math.max(0, frames - VISIBLE), shown = history.slice(first);
+        const xOf = (s) => L + (s - first + 0.5) * dx;
+        const top = Math.max(1, ...shown.map((h) => Math.max(h.plannedMm, h.trueMm, h.oldMm))) * 1.08;
+        const yOf = (mm) => BOT - (mm / top) * (BOT - TOP);
+        // Axes and grid.
+        ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+        for (let mm = 0; mm <= top; mm += 0.5) {
+          ctx.beginPath(); ctx.moveTo(L, yOf(mm) + 0.5); ctx.lineTo(R, yOf(mm) + 0.5); ctx.stroke();
+          text(`${mm.toFixed(1)} mm`, L - 4, yOf(mm) + 4, css("--muted"), 10.5, "right");
+        }
+        for (let s = Math.ceil(first / 10) * 10; s < first + VISIBLE; s += 10) text(`${s}`, xOf(s), BOT + 13, css("--muted"), 10.5, "center");
+        // The frames whose answer is still on its way.
+        if (frames > 0) {
+          const x0 = xOf(Math.max(first, frames - LAG)) - dx / 2, x1 = xOf(frames - 1) + dx / 2;
+          ctx.fillStyle = "rgba(229,192,123,0.08)"; ctx.fillRect(x0, TOP, x1 - x0, BOT - TOP);
+          text("in flight", (x0 + x1) / 2, TOP + 12, css("--warn"), 10.5, "center");
+        }
+        const line = (key, color, width, dash = [], stepped = false) => {
+          ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath();
+          shown.forEach((h, k) => {
+            const x = xOf(first + k), y = yOf(h[key]);
+            if (stepped) { k ? ctx.lineTo(x - dx / 2, y) : ctx.moveTo(x - dx / 2, y); ctx.lineTo(x + dx / 2, y); }
+            else k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          });
+          ctx.stroke(); ctx.setLineDash([]);
+        };
+        line("oldMm", "rgba(139,145,156,0.55)", 1.5, [5, 4], true);
+        line("plannedMm", css("--good"), 2, [], true);
+        line("trueMm", css("--accent"), 2);
+        // Readings: placed at the frame they measured, drawn once they have arrived.
+        shown.forEach((h, k) => {
+          const s = first + k;
+          ctx.fillStyle = css("--warn");
+          if (s <= frames - 1 - LAG) { ctx.beginPath(); ctx.arc(xOf(s), yOf(h.trueMm), 2.6, 0, 7); ctx.fill(); }
+          if (h.dabbed) text("dab", xOf(s), BOT - 4, css("--bad"), 10.5, "center");
+        });
+        // Legend.
+        let x = L;
+        for (const [label, color] of [["true deepest water (GPU only)", css("--accent")],
+          ["readings, as they arrive", css("--warn")], ["planned depth (CPU)", css("--good")],
+          ["old plan: every dab, summed", css("--muted")]]) {
+          ctx.fillStyle = color; ctx.fillRect(x, 10, 12, 3);
+          x += 18 + text(label, x + 16, 15, color, 11) + 14;
+        }
+        // Substeps per frame: the plan's bars, the old plan's outline.
+        text("substeps this frame", L, SUB_TOP - 8, css("--muted"), 11);
+        const yS = (n) => SUB_BOT - (n / 32) * (SUB_BOT - SUB_TOP);
+        shown.forEach((h, k) => {
+          const x = xOf(first + k) - dx / 2 + 1.5, w = dx - 3;
+          ctx.strokeStyle = "rgba(139,145,156,0.5)"; ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, yS(h.oldSubs) + 0.5, w - 1, SUB_BOT - yS(h.oldSubs) - 1);
+          ctx.fillStyle = "rgba(126,198,153,0.75)"; ctx.fillRect(x, yS(h.subs), w, SUB_BOT - yS(h.subs));
+        });
+        text("32", L - 4, SUB_TOP + 4, css("--muted"), 10.5, "right");
+        text("0", L - 4, SUB_BOT + 4, css("--muted"), 10.5, "right");
+      }
+      function show() {
+        const h = history[frames - 1], recent = history.slice(-LAG - 1).some((x) => x.dabbed);
+        $("read").innerHTML = !h || h.oldMm === 0
+          ? "Dry paper: nothing to plan for. Drop a dab."
+          : recent ? "A dab landed. Its reading is still in flight, so the plan adds the <b>whole dab</b>."
+          : "Readings arrive <b>3 frames late</b>; the plan stays above the true depth and <b>falls as the water spreads</b>.";
+        $("nums").textContent = h ? `frame ${frames} · ${h.subs} substeps (old plan: ${h.oldSubs})` : "";
+      }
+      function tick(now) {
+        if (playing) { acc += Math.min(0.25, (now - last) / 1000); while (acc >= 1 / FPS) { acc -= 1 / FPS; stepOnce(); } }
+        last = now; draw(); show(); requestAnimationFrame(tick);
+      }
+      const dropDab = () => { pending += 1; };
+      const setPlaying = (p) => { playing = p; $("play").textContent = p ? "Pause" : "Play"; };
+      $("dab").addEventListener("click", dropDab);
+      $("play").addEventListener("click", () => setPlaying(!playing));
+      $("reset").addEventListener("click", () => { reset(); dropDab(); });
+      reset(); dropDab();
+      // Reduced motion: a still frame, and nothing moves until Play.
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setPlaying(false); for (let k = 0; k < 24; k++) stepOnce(); }
+      requestAnimationFrame(tick);
+      const at = (key) => (frames ? history[frames - 1][key] : 0);
+      window.concept = {
+        get frame() { return frames; },
+        get trueDepthMm() { return at("trueMm"); },
+        get plannedDepthMm() { return at("plannedMm"); },
+        get oldPlanMm() { return at("oldMm"); },
+        get substeps() { return at("subs"); },
+        lagFrames: LAG,
+        history: () => history.map((h) => ({ ...h })),
+        dropDab,
+        step(n = 1) { for (let k = 0; k < n; k++) stepOnce(); draw(); show(); },
+        setPlaying,
+        reset() { reset(); draw(); show(); },
+      };
+    </script>
+    <script>
+      // Widget contract (README.md): report this page's height to the host frame.
+      if (parent !== window)
+        new ResizeObserver(() => parent.postMessage({ type: "concept:height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
+    </script>
+  </body>
+</html>

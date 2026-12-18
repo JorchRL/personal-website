@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPagePost, getPagePosts } from "@/content/posts";
 import { Markdown } from "@/content/Markdown";
+import { Editable } from "@/edit/Editable";
 import { PostArticle, postMetadata } from "@/ui/PostArticle";
 
 // A markdown post (content/blog/<slug>.md). An .mdx post is served from
@@ -28,6 +29,7 @@ export default async function PostPage({ params }: Props) {
   return (
     <PostArticle slug={post.slug}>
       <Markdown source={post.body} />
+      <Editable file={post.file} />
     </PostArticle>
   );
 }

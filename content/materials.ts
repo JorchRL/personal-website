@@ -27,17 +27,17 @@ export const usualSheet = { width: 27, height: 21.5 } as const;
 // a painting page lists them: "Ultramarine blue (PB29)". What each pigment is,
 // and the makers' ratings for each paint, are in content/pigments.ts.
 // Source for phthalo blue (the green shade, PB15:3), New Gamboge (PY97 + PY110)
-// and Payne's grey (PB29 + PBk9): Jorge's tube labels, 2026-11-23.
+// and Payne's gray (PB29 + PBk9): Jorge's tube labels, 2026-11-23.
 export const paints = {
-  "ultramarine-blue": { name: "ultramarine blue", maker: "Daniel Smith", medium: "watercolour", pigments: ["PB29"] },
-  "phthalo-blue": { name: "phthalo blue", maker: "Daniel Smith", medium: "watercolour", pigments: ["PB15:3"] },
-  "alizarin-crimson": { name: "alizarin crimson", maker: "Daniel Smith", medium: "watercolour", pigments: ["PR83"] },
-  "quinacridone-red": { name: "quinacridone red", maker: "Daniel Smith", medium: "watercolour", pigments: ["PV19"] },
-  "hansa-yellow-light": { name: "hansa yellow light", maker: "Daniel Smith", medium: "watercolour", pigments: ["PY3"] },
-  "new-gamboge": { name: "new gamboge", maker: "Daniel Smith", medium: "watercolour", pigments: ["PY97", "PY110"] },
-  "buff-titanium": { name: "buff titanium", maker: "Daniel Smith", medium: "watercolour", pigments: ["PW6:1"] },
-  "paynes-grey": { name: "Payne's grey", maker: "Daniel Smith", medium: "watercolour", pigments: ["PB29", "PBk9"] },
-  "burnt-sienna": { name: "burnt sienna", maker: "Daniel Smith", medium: "watercolour", pigments: ["PBr7"] },
+  "ultramarine-blue": { name: "ultramarine blue", maker: "Daniel Smith", medium: "watercolor", pigments: ["PB29"] },
+  "phthalo-blue": { name: "phthalo blue", maker: "Daniel Smith", medium: "watercolor", pigments: ["PB15:3"] },
+  "alizarin-crimson": { name: "alizarin crimson", maker: "Daniel Smith", medium: "watercolor", pigments: ["PR83"] },
+  "quinacridone-red": { name: "quinacridone red", maker: "Daniel Smith", medium: "watercolor", pigments: ["PV19"] },
+  "hansa-yellow-light": { name: "hansa yellow light", maker: "Daniel Smith", medium: "watercolor", pigments: ["PY3"] },
+  "new-gamboge": { name: "new gamboge", maker: "Daniel Smith", medium: "watercolor", pigments: ["PY97", "PY110"] },
+  "buff-titanium": { name: "buff titanium", maker: "Daniel Smith", medium: "watercolor", pigments: ["PW6:1"] },
+  "paynes-grey": { name: "Payne's gray", maker: "Daniel Smith", medium: "watercolor", pigments: ["PB29", "PBk9"] },
+  "burnt-sienna": { name: "burnt sienna", maker: "Daniel Smith", medium: "watercolor", pigments: ["PBr7"] },
   "white-gouache": { name: "titanium white gouache", maker: "Royal Talens Extra Fine", medium: "gouache", pigments: ["PW6"] },
 } as const;
 

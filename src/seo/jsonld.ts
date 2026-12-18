@@ -23,7 +23,7 @@ export function personJsonLd() {
     url: site.url,
     email: `mailto:${site.email}`,
     jobTitle: "Software engineer",
-    disambiguatingDescription: site.roles,
+    disambiguatingDescription: site.role,
     description: stripTodos(site.intro),
     homeLocation: { "@type": "Place", name: site.location },
     sameAs: Object.values(site.social),

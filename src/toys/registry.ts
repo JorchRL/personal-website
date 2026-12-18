@@ -1,4 +1,4 @@
-import * as rippleTank from "./ripple-tank";
+import * as paintWithWaves from "./paint-with-waves";
 import * as watercolour from "./watercolour";
 import * as engineViewport from "./engine-viewport";
 import * as moor from "./moor";
@@ -28,10 +28,10 @@ export type ToyLine = {
   devOnly?: true;
 };
 
-// The order on /toys: the ripple tank first (the first one up), then the order
+// The order on /toys: Paint with waves first (the first one up), then the order
 // the with-toys branch's catalogue listed them in, squish last.
 export const toys: ToyLine[] = [
-  {toy: rippleTank, added: "2026-12-06"},
+  {toy: paintWithWaves, added: "2026-12-15", post: "paint-with-waves"},
   {toy: watercolour, added: "2026-12-06"},
   {toy: engineViewport, added: "2026-12-06"},
   {toy: moor, added: "2026-12-06"},

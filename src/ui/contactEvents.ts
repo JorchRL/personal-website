@@ -10,8 +10,6 @@ export const CONTACT_EVENTS = [
   "cv_download",
   "outbound_linkedin",
   "outbound_github",
-  "door_hiring",
-  "door_contract",
   "post_head_hire",
 ] as const;
 

@@ -145,7 +145,7 @@ export function getSwatchCards(publicDir = path.join(process.cwd(), "public")): 
       c.rating("Granulation", facts.granulation),
       c.rating("Lightfastness", facts.lightfastness),
     ];
-    const behaviour = c.fact(facts.behaviour);
+    const behaviour = c.fact(facts.behavior);
     const withNote = facts as typeof facts & { note?: Fact; check?: string; swatchImage?: string; artistNote?: string };
     const note = withNote.note && c.fact(withNote.note);
     return {

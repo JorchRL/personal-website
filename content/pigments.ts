@@ -6,10 +6,10 @@
 // - `pigments`, by Colour Index code (PB29 is Pigment Blue 29): the
 //   chemistry and history, shared by every paint that uses the pigment.
 // - `paintFacts`, by paint key: the maker's ratings for that paint (most are
-//   Daniel Smith's own pages), one sentence on how it behaves, and the colours
+//   Daniel Smith's own pages), one sentence on how it behaves, and the colors
 //   of its generated swatch.
 //
-// `look` is an approximate screen colour for the generated swatch, not a
+// `look` is an approximate screen color for the generated swatch, not a
 // measurement. To show a scanned swatch instead, put the file under
 // public/art/swatches/ (PNG, JPEG or WebP) and set `swatchImage` to its path,
 // e.g. "/art/swatches/ultramarine-blue.jpg"; the generated one is then not drawn.
@@ -29,7 +29,7 @@ export const sources = {
   "ds-paynes-gray": { label: "Daniel Smith: Payne's Gray", url: "https://danielsmith.com/color-stories/watercolors/paynes-gray-watercolor/" },
   "ds-burnt-sienna": { label: "Daniel Smith: Burnt Sienna", url: "https://danielsmith.com/color-stories/watercolors/burnt-sienna-watercolor/" },
 
-  // Bruce MacEvoy's handprint.com watercolour pigment pages: chemistry, dates,
+  // Bruce MacEvoy's handprint.com watercolor pigment pages: chemistry, dates,
   // his ratings and tests.
   "handprint-blues": { label: "handprint.com: blue pigments", url: "https://www.handprint.com/HP/WCL/waterb.html" },
   "handprint-reds": { label: "handprint.com: red pigments", url: "https://www.handprint.com/HP/WCL/waterr.html" },
@@ -193,7 +193,7 @@ export const pigments = {
     chemical: f("Carbon on calcium phosphate: animal bone charred without air (ivory black is now another name for it)", "wiki-bone-char", "cameo-bone-black"),
     formula: f("C with Ca₅(PO₄)₃(OH): about 7–10% carbon, 57–80% calcium phosphate", "wiki-bone-char"),
     kind: f("Inorganic and carbon, from animal bone", "wiki-bone-char"),
-    history: f("Bone and ivory blacks are historic artists' pigments, valued for their depth of colour.", "wiki-bone-char"),
+    history: f("Bone and ivory blacks are historic artists' pigments, valued for their depth of color.", "wiki-bone-char"),
   },
   PBr7: {
     name: "Burnt sienna",
@@ -246,7 +246,7 @@ const lf = (roman: (typeof astm)[number], words: string, ...src: SourceKey[]): R
 });
 const unrated = (words: string, ...src: SourceKey[]): Rating => ({ level: null, of: 4, words, src });
 
-/** A swatch's colours: masstone (full strength), a middle wash, the palest wash. Approximate, not measured. */
+/** A swatch's colors: masstone (full strength), a middle wash, the palest wash. Approximate, not measured. */
 export type Look = { masstone: string; mid: string; wash: string };
 
 export type PaintFacts = {
@@ -256,8 +256,8 @@ export type PaintFacts = {
   staining: Rating;
   granulation: Rating;
   lightfastness: Rating;
-  /** How it behaves in watercolour (or gouache): one sentence. */
-  behaviour: Fact;
+  /** How it behaves in watercolor (or gouache): one sentence. */
+  behavior: Fact;
   /** A line on the paint itself, as opposed to its pigments. */
   note?: Fact;
   /** What to check against the tube, as a TODO(jorge); "" or left out when confirmed. */
@@ -276,7 +276,7 @@ export const paintFacts = {
     staining: st(3, "ds-ultramarine-blue"),
     granulation: gr(true, "ds-ultramarine-blue"),
     lightfastness: lf("I", "excellent", "ds-ultramarine-blue"),
-    behaviour: f(
+    behavior: f(
       "It settles into the paper's tooth as it dries, less so in strong washes, and dries noticeably lighter, losing about a fifth of its chroma.",
       "ds-ultramarine-blue",
       "handprint-blues",
@@ -291,7 +291,7 @@ export const paintFacts = {
     staining: st(4, "ds-phthalo-blue-gs"),
     granulation: gr(false, "ds-phthalo-blue-gs"),
     lightfastness: lf("I", "excellent", "ds-phthalo-blue-gs"),
-    behaviour: f(
+    behavior: f(
       "High in tint and strongly staining, it dries much lighter than it looks wet: about a quarter lighter in the green shade, and less saturated.",
       "ds-phthalo-blue-gs",
       "handprint-blues",
@@ -304,7 +304,7 @@ export const paintFacts = {
     staining: st(3, "ds-alizarin-crimson"),
     granulation: gr(false, "ds-alizarin-crimson"),
     lightfastness: lf("IV", "fugitive", "ds-alizarin-crimson"),
-    behaviour: f(
+    behavior: f(
       "Dark and intense when wet, it dries lighter, toward maroon, and its tints fade in sunlight; kept from direct sun, a strong wash lasts for decades.",
       "handprint-reds",
       "ds-alizarin-crimson",
@@ -317,7 +317,7 @@ export const paintFacts = {
     staining: st(3, "ds-quinacridone-red"),
     granulation: gr(false, "ds-quinacridone-red"),
     lightfastness: lf("I", "excellent", "ds-quinacridone-red"),
-    behaviour: f("A pure, extremely transparent red that lays smooth, clear washes; a far more lightfast choice than alizarin crimson.", "ds-quinacridone-red", "handprint-reds"),
+    behavior: f("A pure, extremely transparent red that lays smooth, clear washes; a far more lightfast choice than alizarin crimson.", "ds-quinacridone-red", "handprint-reds"),
     look: { masstone: "#8f1030", mid: "#d02a4f", wash: "#f6c2cd" },
   },
   "hansa-yellow-light": {
@@ -326,7 +326,7 @@ export const paintFacts = {
     staining: st(2, "ds-hansa-yellow-light"),
     granulation: gr(false, "ds-hansa-yellow-light"),
     lightfastness: lf("II", "very good", "ds-hansa-yellow-light"),
-    behaviour: f(
+    behavior: f(
       "A clean, high-tinting lemon yellow, brighter and more transparent than cadmium yellow light; with phthalo blue it makes luminous greens.",
       "ds-hansa-yellow-light",
       "ds-phthalo-blue-gs",
@@ -340,7 +340,7 @@ export const paintFacts = {
     staining: st(2, "ds-new-gamboge"),
     granulation: gr(false, "ds-new-gamboge"),
     lightfastness: lf("I", "excellent", "ds-new-gamboge"),
-    behaviour: f(
+    behavior: f(
       "A transparent, warm yellow toward orange; it stains more than yellow ochre and tints like raw sienna, so it stands in for both where a clear, smooth wash is wanted.",
       "ds-new-gamboge",
     ),
@@ -353,7 +353,7 @@ export const paintFacts = {
     staining: st(1, "ds-buff-titanium"),
     granulation: gr(true, "ds-buff-titanium"),
     lightfastness: lf("I", "excellent", "ds-buff-titanium"),
-    behaviour: f(
+    behavior: f(
       "Semi-opaque to semi-transparent and granulating: dropped into a damp wash, it pushes the other pigment aside, which is how it makes soft clouds.",
       "ds-buff-titanium",
     ),
@@ -368,9 +368,9 @@ export const paintFacts = {
     staining: st(2, "ds-paynes-gray", "ap-ds-paynes-gray"),
     granulation: gr(true, "ds-paynes-gray", "ap-ds-paynes-gray"),
     lightfastness: lf("I", "excellent", "ds-paynes-gray"),
-    behaviour: f("A cool blue grey: dilute, for wet skies and flat water; concentrated, for storm clouds, rocks and their shadows.", "ds-paynes-gray"),
+    behavior: f("A cool blue gray: dilute, for wet skies and flat water; concentrated, for storm clouds, rocks and their shadows.", "ds-paynes-gray"),
     note: f(
-      "Named after William Payne, a watercolourist working from 1776 to 1830, who first mixed it from Prussian blue, yellow ochre and crimson lake.",
+      "Named after William Payne, a watercolorist working from 1776 to 1830, who first mixed it from Prussian blue, yellow ochre and crimson lake.",
       "wiki-paynes-grey",
     ),
     look: { masstone: "#252c35", mid: "#56616d", wash: "#c4cad1" },
@@ -381,7 +381,7 @@ export const paintFacts = {
     staining: st(1, "ds-burnt-sienna"),
     granulation: gr(true, "ds-burnt-sienna"),
     lightfastness: lf("I", "excellent", "ds-burnt-sienna"),
-    behaviour: f(
+    behavior: f(
       "A rich, warm earth that mixes without losing intensity or transparency, and later glazes over it neither muddy nor stain it.",
       "ds-burnt-sienna",
     ),
@@ -394,7 +394,7 @@ export const paintFacts = {
     staining: unrated("Not rated by the maker", "rt-gouache"),
     granulation: unrated("Not rated by the maker", "rt-gouache"),
     lightfastness: { level: 3, of: 3, words: "+++, at least 100 years under museum conditions", src: ["rt-gouache"] },
-    behaviour: f("Opaque, unlike the watercolours: gouache's opaque extender makes it cover what is under it instead of letting it show through.", "rt-opacity"),
+    behavior: f("Opaque, unlike the watercolors: gouache's opaque extender makes it cover what is under it instead of letting it show through.", "rt-opacity"),
     look: { masstone: "#fbfbf7", mid: "#f6f6f1", wash: "#f2f3ef" },
   },
 } as const satisfies Record<PaintKey, PaintFacts>;

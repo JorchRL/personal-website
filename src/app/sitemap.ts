@@ -15,14 +15,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absoluteUrl("/") },
     { url: absoluteUrl("/work") },
-    ...getAllWork().map((work) => ({ url: absoluteUrl(workPath(work.slug)) })),
+    ...getAllWork().filter((work) => !work.essay).map((work) => ({ url: absoluteUrl(workPath(work.slug)) })),
     ...(toys.length ? [{ url: absoluteUrl(TOYS_PATH) }] : []),
     ...toys.map(({ toy }) => ({ url: absoluteUrl(toyPath(toy.manifest.slug)) })),
     { url: absoluteUrl(ART_PATH) },
     ...getAllArt().map((painting) => ({ url: absoluteUrl(artPath(painting.slug)), images: [absoluteUrl(painting.image)] })),
     { url: absoluteUrl("/about") },
     { url: absoluteUrl("/cv") },
-    { url: absoluteUrl("/work-with-me") },
     { url: absoluteUrl("/blog"), ...(posts[0] ? { lastModified: posts[0].date } : {}) },
     ...posts.map((post) => ({ url: absoluteUrl(postPath(post.slug)), lastModified: post.date })),
   ];

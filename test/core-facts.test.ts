@@ -1,13 +1,13 @@
 // The core facts (who Jorge is, what he wants, where he is, his time zone)
 // are written once, in content/site.ts, and every page and machine form reads
 // them from there. And the links between the rungs of the same story (home →
-// CV → work page, /about and /work-with-me → a work page's section) land on
+// CV → work page, /about → a work page's section) land on
 // an anchor that exists.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { studioRoles } from "@content/about";
+import { teamRoles } from "@content/about";
 import { site } from "@content/site";
 import { cvSlugs } from "@/content/cv";
 import { getAbout } from "@/content/pages";
@@ -36,7 +36,6 @@ describe("core facts", () => {
   const facts = {
     "the time zone": site.timeZone,
     "the role line": site.role,
-    "the role line with both trades": site.roles,
     "what he is open to": site.open,
     "when he can start": site.start,
     "the availability line's overlap": "full overlap with US hours",
@@ -67,7 +66,7 @@ describe("links between rungs", () => {
   const anchors = new Map<string, Set<string>>([
     ...work.map((w) => [`/work/${w.slug}`, new Set(headingIds(w.body))] as const),
     ["/cv", new Set(cvSlugs())],
-    ["/about", new Set(["h-roles", "h-skills", "h-why", "h-hire", ...studioRoles.map((r) => roleId(r.role))])],
+    ["/about", new Set(["h-roles", "h-skills", "h-contact", ...teamRoles.map((r) => roleId(r.role))])],
   ]);
 
   it("land every link to a section of a work page, /cv or /about on an anchor that exists", () => {
@@ -80,12 +79,8 @@ describe("links between rungs", () => {
     }
   });
 
-  it("send each role on /about and each offer on /work-with-me to a work page, at its section where one tells it", async () => {
-    const { workWithMe } = await import("@content/work-with-me");
-    const hrefs = [...studioRoles.map((r) => r.href), ...workWithMe.offers.map((o) => o.proof.href)];
-    for (const href of hrefs) expect(href, href).toMatch(/^\/work\/[a-z0-9-]+(#[\w-]+)?$/);
-    // Every role's proof is told in a section of its work page.
-    for (const role of studioRoles) expect(role.href, role.role).toContain("#");
+  it("send each role on /about to the section of a work page that tells it", () => {
+    for (const role of teamRoles) expect(role.href, role.role).toMatch(/^\/work\/[a-z0-9-]+#[\w-]+$/);
   });
 
   it("give every work page in the CV an entry the work page links back to", () => {

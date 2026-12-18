@@ -9,4 +9,4 @@ available: false
 making: "One sitting, about an hour and a half, following a YouTube tutorial."
 ---
 
-I practised background washes, and leaves dabbed on with an old brush. I had no Payne's grey, so I mixed ultramarine blue and burnt sienna into an optical black, something I had struggled with. Burnt sienna with quinacridone red gave me a sort of Venetian red.
+I practiced background washes, and leaves dabbed on with an old brush. I had no Payne's gray, so I mixed ultramarine blue and burnt sienna into an optical black, something I had struggled with. Burnt sienna with quinacridone red gave me a sort of Venetian red.

@@ -1,10 +1,10 @@
 // The about page's sections after its opening text (content/about.md): the
-// roles he fits at a game studio, the skills table, why games, and how to
-// hire him (content/hire.ts). Every proof points at a work page, and the
+// roles he would fit in a team, the skills table, and how to
+// reach him (content/hire.ts). Every proof points at a work page, and the
 // account itself lives there: a role's proof is one clause and a link to the
-// section that tells it. The home page's employers' door lists these roles.
+// section that tells it.
 
-export type StudioRole = {
+export type TeamRole = {
   role: string;
   /** What he has done that fits it, in one clause. */
   proof: string;
@@ -12,11 +12,11 @@ export type StudioRole = {
   href: string;
 };
 
-export const studioRoles: StudioRole[] = [
+export const teamRoles: TeamRole[] = [
   {
     role: "Data-driven systems and plugin APIs",
     proof:
-      "Whiz.Study's exam engine: one runtime, each exam a level defined as data, features added as plugins.",
+      "Whiz.Study's exam engine: one runtime, each exam defined as data, features added as plugins.",
     href: "/work/whiz-study#the-exam-engine-one-runtime-exams-as-data",
   },
   {
@@ -26,7 +26,7 @@ export const studioRoles: StudioRole[] = [
     href: "/work/whiz-study#the-contentinator-exams-generated-and-checked-by-llms",
   },
   {
-    role: "Game UI in HTML, CSS and JavaScript",
+    role: "UI over real-time 3D",
     proof:
       "Three years of TypeScript and React UI drawn over a live 3D scene on Twinteraction.",
     href: "/work/twinteraction#the-hardest-problem-a-tour-engine-held-together-by-globals",
@@ -58,8 +58,8 @@ export const studioRoles: StudioRole[] = [
 ];
 
 /** Under the roles: where he stands on gameplay and engine work. */
-export const studioRolesNote =
-  "Gameplay and engine programming are what I am learning now, in The Lone Wander and Plain Engine. I show them as learning projects, not as experience.";
+export const teamRolesNote =
+  "Gameplay and engine programming are what I'm learning now, with The Lone Wander and Plain Engine.";
 
 export type SkillRow = {
   /** The skill, or { stackOf: slug }: that work page's stack (the row shows once the stack is given there). */
@@ -258,6 +258,3 @@ export const skills: SkillRow[] = [
     depth: "Tried, long ago",
   },
 ];
-
-export const whyGames =
-  "I learned to program because I wanted to make games, games like Zelda. I am not a computer scientist by training. Games are why I started, and making them is the work I want most.";

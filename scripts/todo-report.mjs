@@ -37,7 +37,7 @@ const { values: args } = parseArgs({
 });
 
 const root = path.resolve(args.root);
-const drafts = draftPosts(path.join(root, "content/blog"));
+const drafts = ["content/blog", "content/work"].flatMap((dir) => draftFiles(path.join(root, dir)));
 // A draft that is not built leaves no TODO on the site.
 const skip = draftsBuilt(process.env) ? new Set() : new Set(drafts);
 // With no toy released, /toys leaves no TODO on the public site.
@@ -46,14 +46,14 @@ const todos = collect(path.join(root, "content")).filter((t) => !skip.has(t.file
 
 if (args.gate) {
   if (drafts.length > 0 && draftsFailBuild(process.env)) {
-    console.error(`STRICT_DRAFTS=1: the build fails while any draft is left. ${drafts.length} in content/blog:`);
+    console.error(`STRICT_DRAFTS=1: the build fails while any draft is left. ${drafts.length} in content/:`);
     for (const file of drafts) console.error(`  ${file}`);
     process.exit(1);
   }
   if (drafts.length > 0) {
     console.log(
       draftsBuilt(process.env)
-        ? `${drafts.length} draft(s), rendered at their URLs and listed nowhere: ${drafts.join(", ")}`
+        ? `${drafts.length} draft(s), rendered and marked, off production only: ${drafts.join(", ")}`
         : `${drafts.length} draft(s) left out of this production build: ${drafts.join(", ")}`,
     );
   }
@@ -81,8 +81,8 @@ function strictReason(env) {
   return null;
 }
 
-/** The posts with `draft: true`, as paths from the root. */
-function draftPosts(dir) {
+/** The posts or work pages with `draft: true`, as paths from the root. */
+function draftFiles(dir) {
   let names = [];
   try {
     names = readdirSync(dir).filter((f) => /\.mdx?$/.test(f));

@@ -42,6 +42,9 @@ yarn-error.log*
 # next.js generated types
 next-env.d.ts
 
+# notes left on the pages under pnpm dev (docs/guides/posts.md)
+/.notes/
+
 # private build notes and generated reports (kept out of the public repo)
 /TODO-REPORT.md
 /docs/superpowers/

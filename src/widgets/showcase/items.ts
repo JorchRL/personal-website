@@ -9,9 +9,9 @@ import type { ShowcaseItem } from "@content/showcase";
 import { getAllArt, plateNo, yearSpan } from "@/content/art";
 import { getNowParts } from "@/content/pages";
 import { getPost } from "@/content/posts";
-import { getWork } from "@/content/work";
+import { getWork, workHref } from "@/content/work";
 import { isoDay } from "@/ui/format";
-import { ART_PATH, artPath, postPath, workPath } from "@/seo/urls";
+import { ART_PATH, artPath, postPath } from "@/seo/urls";
 
 export type SlideFigure =
   | { type: "image"; src: string; width: number; height: number; alt: string }
@@ -110,7 +110,7 @@ function resolve(item: ShowcaseItem, where: string): Omit<Slide, "aliases" | "no
         tab: work.title,
         facts: [work.role, work.period],
         text: lead(work.description),
-        href: workPath(work.slug),
+        href: workHref(work),
         figure,
       };
     }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAllWork } from "@/content/work";
+import { getWorkRows, workHref } from "@/content/work";
 import { TodoText } from "@/content/TodoText";
 import { pageMetadata } from "@/seo/metadata";
 import { Closing } from "@/ui/Closing";
@@ -14,14 +14,14 @@ export const metadata = pageMetadata({
 });
 
 export default function WorkIndex() {
-  const work = getAllWork();
+  const work = getWorkRows();
   return (
     <>
       <PageHead
         label={sheetLabel("/work")}
         status={`${work.length} projects`}
         title="Work"
-        lead="Projects I worked on as an engineer and tech lead, and the game and engine I am building now."
+        lead="Projects I've worked on as an engineer and tech lead, and the game and engine I'm building now."
       />
 
       <section className="sec bare" aria-label="Projects">
@@ -35,10 +35,16 @@ export default function WorkIndex() {
         <ol className="rows work">
           {work.map((w, i) => (
             <li key={w.slug}>
-              <Link href={`/work/${w.slug}`}>
+              <Link href={workHref(w)}>
                 <span className="n">1.{i + 1}</span>
                 <span className="t">
                   <TodoText text={w.title} />
+                  {w.draft && (
+                    <>
+                      {" "}
+                      <mark className="draft-mark">Draft</mark>
+                    </>
+                  )}
                 </span>
                 <span className="r">
                   <TodoText text={w.role} />

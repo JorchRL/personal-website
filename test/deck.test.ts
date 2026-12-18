@@ -52,7 +52,7 @@ async function homeHtml(): Promise<string> {
 }
 
 describe("the home document's HTML", () => {
-  it("has the showcase's slides, in order, each inside its panel, then Two doors and Contact", async () => {
+  it("has the showcase's slides, in order, each inside its panel, then Contact", async () => {
     const html = await homeHtml();
     const slides = resolveShowcase(showcase);
     let at = html.indexOf('id="showcase"');
@@ -66,8 +66,7 @@ describe("the home document's HTML", () => {
       if (slide.href) expect(html, slide.id).toContain(`href="${slide.href}"`);
       at = article;
     }
-    expect(html.indexOf('id="doors"')).toBeGreaterThan(at);
-    expect(html.indexOf('id="contact"')).toBeGreaterThan(html.indexOf('id="doors"'));
+    expect(html.indexOf('id="contact"')).toBeGreaterThan(at);
     // The old home sections are gone; their addresses land on a slide (#writing
     // and #now only while the showcase has a post or the Now slide).
     const old = ["work", "experience", ...slides.flatMap((s) => s.aliases.filter((a) => a === "writing")), ...slides.filter((s) => s.id === "now").map(() => "now")];
@@ -88,12 +87,10 @@ describe("the home document's HTML", () => {
     expect(nav).toContain('<span class="nm">Twinteraction</span>');
   });
 
-  it("keeps the marks, the tracked links and the first screen in the HTML", async () => {
+  it("keeps the marks and the first screen in the HTML", async () => {
     const html = await homeHtml();
     // Every TODO left on the page is marked.
     expect(html.match(/TODO\(jorge\)/g)?.length ?? 0).toBe(html.match(/<mark class="todo">TODO\(jorge\)/g)?.length ?? 0);
-    expect(html).toContain('data-track="door_hiring"');
-    expect(html).toContain('data-track="door_contract"');
     expect(html.match(/data-first-screen/g)?.length).toBeGreaterThanOrEqual(5);
     expect(html.indexOf('class="hero"')).toBeLessThan(html.indexOf('class="deck"'));
   });

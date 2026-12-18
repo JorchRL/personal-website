@@ -4,10 +4,9 @@
 import type { WidgetModule } from "./types";
 import * as intro from "./intro";
 import * as showcase from "./showcase";
-import * as doors from "./doors";
 import * as contact from "./contact";
 
-const all: WidgetModule[] = [intro, showcase, doors, contact];
+const all: WidgetModule[] = [intro, showcase, contact];
 
 /** The widgets in the home document, in order. */
 export const widgets: WidgetModule[] = [...all].sort((a, b) => a.manifest.order - b.manifest.order);

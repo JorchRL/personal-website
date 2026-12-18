@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The brush's pressure against the wash's: give, hold or drink</title>
+    <script>
+      // Widget contract (README.md): the host picks the theme in the address.
+      if (/[#&]theme=print\b/.test(location.hash)) document.documentElement.dataset.theme = "print";
+    </script>
+    <style>
+      :root { color-scheme: dark; --bg: #1b1d23; --page: #2a2e36; --text: #d7dae0; --strong: #fff; --muted: #8b919c;
+        --line: #3b4252; --accent: #61afef; --on-accent: #10131a; --good: #7ec699; --warn: #e5c07b; --bad: #e06c75;
+        --water: #4a6c8c; }
+      :root[data-theme="print"] { color-scheme: light; --bg: #e4e8ea; --page: #eef1f2; --text: #0b0c0e; --strong: #0b0c0e;
+        --muted: #5b6169; --line: #bcc2c6; --accent: #b8300a; --on-accent: #fff; --good: #2e7d4f; --warn: #8a5a00;
+        --bad: #b3261e; --water: #5b86b0; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+      .fig { margin: 0; display: flex; flex-direction: column; }
+      .fig-head { padding: 5px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+      .fig canvas { display: block; width: 100%; height: auto; }
+      .fig-read { padding: 6px 14px; font-size: 14px; border-top: 1px solid var(--line); min-height: 3.2em; }
+      .fig-read b { color: var(--strong); }
+      .fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 14px 12px; font-size: 14px; }
+      .fig-row label { display: flex; align-items: center; gap: 6px; }
+      .fig-row output { min-width: 3.5em; font-variant-numeric: tabular-nums; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <!-- A concept demo for brief 48. The ask of src/core/brush/exchange/exchange.twin.ts on
+         main, for one cell under a full, moving, wet contact: freePa (the drink's pressure,
+         with the immersed ramp from r_m to 2 r_m), the give where the cell stands over the
+         standing film, and the drink where the wash pushes harder. A no. 8 sable at the
+         mouse's press (ferrule 7.3 mm up, contact radius 2.8 mm, 60 mm/s), tea in the brush
+         and in the wash. Left out: the patch's time, the scale to what the brush holds or has
+         room for, the pits' water (140 Pa of grain suction) and the wiped film it stops at. -->
+    <main>
+      <figure class="fig">
+        <div class="fig-head">Δp = (p<sub>e</sub>(s<sup>−1/3</sup> − 1) − ρgH) + ρgh + p<sub>e</sub>·ramp(h / r<sub>m</sub>): above 0 the cell gives the brush K·Δp per second; below 0 the brush gives the cell as much, once it stands over the film the brush lays.</div>
+        <canvas id="view" width="760" height="300" role="img" aria-label="The water that crosses between the brush and one wet cell, per second, against the cell's depth"></canvas>
+        <div class="fig-read" id="read" aria-live="polite"></div>
+        <div class="fig-row">
+          <label for="full">how full <input type="range" id="full" min="0" max="100" step="1" value="50" /></label>
+          <output id="fullOut" for="full"></output>
+        </div>
+      </figure>
+    </main>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("view"), ctx = canvas.getContext("2d");
+      const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+      const RHO_G_PA_PER_MM = 998.2 * 9.80665e-3, ENTRY_PA = 200, LAMBDA = 3, K_MM_PER_S_PER_PA = 0.018;
+      const HEAD_MM = 7.3, RADIUS_MM = 2.8, SPEED_MM_PER_S = 60, TEA = Math.exp(11 / 151);
+      const MENISCUS_SCALE_MM = (0.07275 / ENTRY_PA) * 1000; // γ / p_e
+      // The brush at fill s: its pull, its drive, its tip's meniscus, the film it lays.
+      function brushAt(s) {
+        const over = s >= 1 ? 0 : s > 0 ? Math.pow(s, -1 / LAMBDA) - 1 : Infinity;
+        const drive = RHO_G_PA_PER_MM * HEAD_MM - ENTRY_PA * over;
+        const meniscus = over > 0 ? Math.min(RADIUS_MM, MENISCUS_SCALE_MM / over) : RADIUS_MM;
+        const film = drive > 0 ? (K_MM_PER_S_PER_PA * drive * (2 * RADIUS_MM / SPEED_MM_PER_S)) / TEA : 0;
+        return { s, drive, meniscus, film, standing: 2 * film }; // twice the film under a full contact (the drag)
+      }
+      // What crosses per second at depth h, mm/s: + into the brush, − into the wash, 0 none; and why.
+      function cross(b, h) {
+        if (b.s <= 0) return { rate: Infinity, why: "drink" };
+        const immersed = ENTRY_PA * Math.min(1, Math.max(0, (h - b.meniscus) / b.meniscus));
+        const freePa = -b.drive + RHO_G_PA_PER_MM * h + immersed;
+        if (freePa > 0) return b.s >= 1 ? { rate: 0, why: "no room" } : { rate: (K_MM_PER_S_PER_PA * freePa) / TEA, why: "drink" };
+        if (h <= b.standing) return { rate: 0, why: "film" };
+        return { rate: (K_MM_PER_S_PER_PA * freePa) / TEA, why: "give" };
+      }
+      const X0 = 60, X1 = 740, Y0 = 30, Y1 = 262, H_MIN = 0.01, H_MAX = 10, RATE_MAX = 3;
+      const px = (h) => X0 + (Math.log10(h / H_MIN) / Math.log10(H_MAX / H_MIN)) * (X1 - X0);
+      const hAt = (x) => H_MIN * Math.pow(H_MAX / H_MIN, (x - X0) / (X1 - X0));
+      const yMid = (Y0 + Y1) / 2, py = (r) => yMid - (Math.max(-RATE_MAX, Math.min(RATE_MAX, r)) / RATE_MAX) * (yMid - Y0);
+      function text(str, x, y, color = css("--muted"), size = 11.5, align = "left") {
+        ctx.font = `${size}px system-ui, sans-serif`; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(str, x, y);
+      }
+      let b = brushAt(0.5);
+      function balanceMm() { // the depth where the trade turns from give to drink
+        for (let x = X0; x <= X1; x += 0.5) if (cross(b, hAt(x)).why !== "give" && cross(b, hAt(x)).why !== "film") return hAt(x);
+        return null;
+      }
+      function show() {
+        $("fullOut").textContent = `${Math.round(b.s * 100)} %`;
+        ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (b.standing > H_MIN) { // the film law's zone: the brush tops the cell up, as on dry paper
+          ctx.globalAlpha = 0.18; ctx.fillStyle = css("--water"); ctx.fillRect(X0, Y0, px(Math.min(H_MAX, b.standing)) - X0, Y1 - Y0); ctx.globalAlpha = 1;
+          text("topped up to its film", X0 + 4, Y1 - 6, css("--water"), 11);
+        }
+        ctx.strokeStyle = css("--line"); ctx.beginPath(); ctx.moveTo(X0, yMid + 0.5); ctx.lineTo(X1, yMid + 0.5); ctx.stroke();
+        for (const h of [0.01, 0.1, 1, 10]) text(`${h} mm`, px(h), Y1 + 18, css("--muted"), 10.5, h === 0.01 ? "left" : h === 10 ? "right" : "center");
+        text("the wash's depth under the contact (log)", X1, Y1 + 32, css("--muted"), 11, "right");
+        for (const r of [-3, -1.5, 0, 1.5, 3]) text(`${r}`, X0 - 8, py(r) + 4, css("--muted"), 10.5, "right");
+        text("mm/s into the brush ↑", X0 + 4, Y0 - 12, css("--warn"), 11);
+        text("into the wash ↓", X0 + 60, Y1 + 32, css("--accent"), 11);
+        ctx.lineWidth = 2;
+        for (let x = X0; x < X1; x += 1) {
+          const a = cross(b, hAt(x)), c = cross(b, hAt(x + 1));
+          ctx.strokeStyle = a.rate > 0 ? css("--warn") : a.rate < 0 ? css("--accent") : css("--muted");
+          ctx.beginPath(); ctx.moveTo(x, py(a.rate)); ctx.lineTo(x + 1, py(c.rate)); ctx.stroke();
+        }
+        ctx.lineWidth = 1;
+        const m = px(b.meniscus);
+        ctx.strokeStyle = css("--muted"); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(m + 0.5, Y0); ctx.lineTo(m + 0.5, Y1); ctx.stroke(); ctx.setLineDash([]);
+        text("the tip's meniscus", m + 4, Y0 + 10, css("--muted"), 11);
+        const at = balanceMm();
+        const tip = `The tip pushes <b>${b.drive.toFixed(0)} Pa</b> at <b>${Math.round(b.s * 100)} %</b> full.`;
+        $("read").innerHTML = b.s <= 0 ? `An empty brush pulls without end: it takes all of every wash it touches, down to the film it wipes.`
+          : b.drive < 0.5 ? `At <b>${Math.round(b.s * 100)} %</b> full the bundle pulls ${b.drive > -0.5 ? "as hard as its water pushes" : `<b>${(-b.drive).toFixed(0)} Pa</b> more than its water pushes`}: <b>thirsty</b>, it drinks from every wash, faster the deeper.`
+          : `${tip} It lays ${(b.film * 1000).toFixed(0)} µm on dry paper, gives into a wash deeper than ${(b.standing * 1000).toFixed(0)} µm` +
+            (at ? `, and is held back by a pool deeper than <b>${at.toFixed(2)} mm</b>${b.s >= 1 ? ": full, it has no room to drink." : ", which it drinks from."}` : ".");
+      }
+      const setFull = (pct) => { $("full").value = pct; b = brushAt(Math.min(100, Math.max(0, pct)) / 100); show(); };
+      $("full").addEventListener("input", (e) => setFull(Number(e.target.value)));
+      show();
+      window.concept = { setFull, get balanceMm() { return balanceMm(); }, rateAt: (h) => cross(b, h).rate, get brush() { return b; } };
+    </script>
+    <script>
+      // Widget contract (README.md): report this page's height to the host frame.
+      if (parent !== window)
+        new ResizeObserver(() => parent.postMessage({ type: "concept:height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
+    </script>
+  </body>
+</html>

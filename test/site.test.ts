@@ -8,11 +8,10 @@ describe("site constants", () => {
   it("uses the agreed name, URL, role line and intro", () => {
     expect(site.name).toBe("Jorge Romero");
     expect(site.url).toBe("https://jrlgs.dev");
-    expect(site.role).toBe("Software engineer and tech lead.");
-    expect(site.roles).toBe("Software engineer and watercolour artist.");
-    // The link previews' line: both roles, the proof line's last sentence, what he is open to.
+    expect(site.role).toBe("Software engineer.");
+    // The link previews' line: the role, the proof line's last sentence, what he is open to.
     expect(site.intro).toBe(
-      "Software engineer and watercolour artist. Now building a game in Godot and an engine in C++. Open to remote roles and contract work.",
+      "Software engineer. Now building a game in Godot and an engine in C++. Open to remote roles and contract work.",
     );
     expect(site.proof.endsWith("Now building a game in Godot and an engine in C++.")).toBe(true);
   });
@@ -36,10 +35,10 @@ describe("site constants", () => {
 });
 
 describe("old site redirects", () => {
-  it("send each old project page, permanently, to a page that exists", async () => {
+  it("send each old page, permanently, to a page that exists", async () => {
     const { default: config } = await import("../next.config");
     const { getAllWork } = await import("@/content/work");
-    const pages = new Set(["/work", ...getAllWork().map((w) => `/work/${w.slug}`)]);
+    const pages = new Set(["/work", "/about", "/about.md", ...getAllWork().map((w) => `/work/${w.slug}`)]);
     const redirects = (await config.redirects!()).filter((r) => !r.has);
     expect(Object.fromEntries(redirects.map((r) => [r.source, r.destination]))).toEqual({
       "/projects": "/work",
@@ -47,6 +46,8 @@ describe("old site redirects", () => {
       "/projects/spatial-collaboration": "/work/twinteraction",
       "/projects/metroidvania-game": "/work",
       "/projects/racing-simulator": "/work",
+      "/work-with-me": "/about",
+      "/work-with-me.md": "/about.md",
     });
     for (const r of redirects) {
       expect(pages).toContain(r.destination);
@@ -93,7 +94,7 @@ describe("old blog host", () => {
 
 describe("sheet numbers", () => {
   // Numbered in one place (src/ui/sections.ts): a sheet's number is its place
-  // among the sheets the build shows, the sections, then /cv and /work-with-me.
+  // among the sheets the build shows, the sections, then /cv.
   const sheets = [...sections, ...laterSheets];
 
   it("are never written by hand: each route asks sheetLabel for its own", () => {
@@ -106,13 +107,13 @@ describe("sheet numbers", () => {
   });
 
   it.each([
-    ["locally and on a preview", {}, ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV", "07 Work with me"]],
+    ["locally and on a preview", {}, ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV"]],
     [
       released.length ? "on a production deploy, a toy released" : "on a production deploy, no toy released: /toys hidden",
       { VERCEL_ENV: "production" },
       released.length
-        ? ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV", "07 Work with me"]
-        : ["01 Work", "02 Blog", "03 Art", "04 About", "05 CV", "06 Work with me"],
+        ? ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV"]
+        : ["01 Work", "02 Blog", "03 Art", "04 About", "05 CV"],
     ],
   ])("follow the order of the sheets shown, with no gap (%s)", (_, env, expected) => {
     expect(shownSheets(env).map((s) => `${s.no} ${s.label}`)).toEqual(expected);

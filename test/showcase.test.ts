@@ -29,7 +29,7 @@ describe("the showcase", () => {
       "Twinteraction",
       "The Lone Wander",
       "Plain Engine",
-      "Watercolours",
+      "Watercolors",
     ]);
     expect(slides.map((s) => s.label)).toEqual(["Work", "Work", "Work", "Work", "Art"]);
   });

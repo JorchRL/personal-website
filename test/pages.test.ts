@@ -1,30 +1,25 @@
-// The CV, /work-with-me and /about: their content, their metadata, their
+// The CV and /about: their content, their metadata, their
 // machine forms (markdown twins, llms.txt, sitemap) and public/cv.pdf.
 
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 // next/font runs only inside Next's compiler; /cv's page imports its fonts.
 vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "", style: {} }) }));
-import { studioRoles } from "@content/about";
+import { teamRoles } from "@content/about";
 import { site } from "@content/site";
-import { home } from "@content/home";
-import { workWithMe } from "@content/work-with-me";
 import { getCv, CV_PDF } from "@/content/cv";
 import { getAllArt } from "@/content/art";
 import { getAllPosts } from "@/content/posts";
 import { getAllWork } from "@/content/work";
 import { getSkills, PENDING } from "@/content/skills";
 import { buildLlmsTxt } from "@/seo/llms";
-import { aboutMarkdown, cvMarkdown, workMarkdown, workWithMeMarkdown } from "@/seo/twins";
+import { aboutMarkdown, cvMarkdown, workMarkdown } from "@/seo/twins";
 import { getAbout } from "@/content/pages";
 import { contactEvent } from "@/ui/contactEvents";
 import sitemap from "@/app/sitemap";
 import { metadata as cvMetadata } from "@/app/cv/page";
-import WorkWithMePage, { metadata as workWithMeMetadata } from "@/app/work-with-me/page";
 import { metadata as aboutMetadata } from "@/app/about/page";
 import { bulletLength, BULLET_WINDOW, cvTex } from "../scripts/lib/cv-tex.mjs";
 import { pdfLinks, pdfPageCount, pdfText, squash } from "./pdf-text";
@@ -161,7 +156,7 @@ describe("about: roles and skills", () => {
   const posts = new Set(getAllPosts().map((p) => `/blog/${p.slug}`));
 
   it("backs every role with a real work page", () => {
-    for (const role of studioRoles) expect(work.has(role.href.split("#")[0]), role.href).toBe(true);
+    for (const role of teamRoles) expect(work.has(role.href.split("#")[0]), role.href).toBe(true);
   });
 
   it("fills every skills cell, with a fact, a TODO or the mark of a fact asked on a work page, and links only to real pages", () => {
@@ -186,7 +181,6 @@ describe("about: roles and skills", () => {
 describe("metadata of the new pages", () => {
   const pages = [
     ["/cv", cvMetadata, "/cv.md"],
-    ["/work-with-me", workWithMeMetadata, "/work-with-me.md"],
     ["/about", aboutMetadata, "/about.md"],
   ] as const;
 
@@ -201,41 +195,9 @@ describe("metadata of the new pages", () => {
   });
 });
 
-describe("/work-with-me: rates", () => {
-  // A rate per hour or per month, in any wording.
-  const perHourOrMonth = /hourly|monthly|per (hour|month)|an hour\b|a month\b|\/\s*(h|hr|hour|mo|month)\b/i;
-  const html = renderToStaticMarkup(createElement(WorkWithMePage));
-  const text = html.replace(/<[^>]+>/g, " ");
-
-  it("shows the week and the smallest project, from the figures in content/work-with-me.ts", () => {
-    expect(workWithMe.weekFromUsd).toBe(3200);
-    expect(workWithMe.projectMinimumUsd).toBe(3000);
-    for (const page of [text, workWithMeMarkdown()]) {
-      expect(page).toContain("A week is from US$3,200");
-      expect(page).toContain("projects start at US$3,000");
-    }
-  });
-
-  it("keeps the reply promise the site makes everywhere else", () => {
-    expect(workWithMe.rates).toContain(`reply within ${home.replyWithin}`);
-    expect(home.reply).toContain(home.replyWithin);
-  });
-
-  it("names no hourly or monthly rate on the page, its twin, the CV or its PDF", () => {
-    const sources = [text, workWithMeMarkdown(), cvMarkdown(getCv()), pdfText(readFileSync(pdfPath))];
-    // No rate per hour in any wording, anywhere on the page.
-    expect(text).not.toMatch(/hourly|per hour|an hour\b|\/\s*(h|hr|hour)\b/i);
-    for (const source of sources) {
-      for (const sentence of source.split(/(?<=[.!?])\s+/)) {
-        if (/US\$|USD|\brates?\b|billed/i.test(sentence)) expect(sentence, sentence).not.toMatch(perHourOrMonth);
-      }
-    }
-  });
-});
-
 describe("machine forms of the new pages", () => {
-  it("serve the CV, /work-with-me and /about as markdown with no TODO and absolute links", () => {
-    const twins = [cvMarkdown(getCv()), workWithMeMarkdown(), aboutMarkdown(getAbout())];
+  it("serve the CV and /about as markdown with no TODO and absolute links", () => {
+    const twins = [cvMarkdown(getCv()), aboutMarkdown(getAbout())];
     for (const md of twins) {
       expect(md).not.toContain("TODO");
       expect(md).not.toMatch(/\]\(\/(?!\/)/);
@@ -243,18 +205,18 @@ describe("machine forms of the new pages", () => {
     }
     expect(twins[0]).toContain(`${site.url}${CV_PDF}`);
     expect(twins[0]).toContain("Dimensione3");
-    expect(twins[2]).toContain("| Skill | What I used it for | Last used | Depth |");
+    expect(twins[1]).toContain("| Skill | What I used it for | Last used | Depth |");
   });
 
-  it("list the CV, its PDF, /work-with-me and /about in llms.txt", () => {
+  it("list the CV, its PDF and /about in llms.txt", () => {
     const txt = buildLlmsTxt(getAllPosts(), getAllWork(), getAllArt());
-    for (const url of ["/cv.md", "/cv.pdf", "/work-with-me.md", "/about.md"]) expect(txt).toContain(`${site.url}${url}`);
+    for (const url of ["/cv.md", "/cv.pdf", "/about.md"]) expect(txt).toContain(`${site.url}${url}`);
     expect(txt).not.toContain("TODO");
   });
 
-  it("list /cv and /work-with-me in the sitemap", () => {
+  it("list /cv and /about in the sitemap", () => {
     const urls = sitemap().map((entry) => entry.url);
     expect(urls).toContain(`${site.url}/cv`);
-    expect(urls).toContain(`${site.url}/work-with-me`);
+    expect(urls).toContain(`${site.url}/about`);
   });
 });

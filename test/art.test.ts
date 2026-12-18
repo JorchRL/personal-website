@@ -75,19 +75,19 @@ describe("a painting's facts", () => {
     expect(paperLabel(painting)).toBe("Arches, 100% cotton, 300 gsm (140 lb), cold press");
     expect(paperLabel({ paper: "TODO(jorge): which paper" })).toBe("100% cotton, 300 gsm (140 lb), cold press. TODO(jorge): which paper");
     expect(paperPlain({ paper: "TODO(jorge): which paper" })).toBe("100% cotton, 300 gsm (140 lb), cold press");
-    expect(mediumLabel({ paints: ["white-gouache"], medium: "Watercolour and ink" })).toBe("Watercolour and ink");
+    expect(mediumLabel({ paints: ["white-gouache"], medium: "Watercolor and ink" })).toBe("Watercolor and ink");
     expect(paintsWithPigments({ paints: ["ultramarine-blue", "new-gamboge"] })).toEqual([
       "Ultramarine blue (PB29)",
       "New gamboge (PY97, PY110)",
     ]);
-    expect(mediumLabel({ paints: ["ultramarine-blue"] })).toBe("Watercolour");
-    expect(mediumLabel({ paints: ["ultramarine-blue", "white-gouache"] })).toBe("Watercolour and gouache");
-    expect(paintNames({ paints: ["paynes-grey", "burnt-sienna"] })).toEqual(["Payne's grey", "Burnt sienna"]);
+    expect(mediumLabel({ paints: ["ultramarine-blue"] })).toBe("Watercolor");
+    expect(mediumLabel({ paints: ["ultramarine-blue", "white-gouache"] })).toBe("Watercolor and gouache");
+    expect(paintNames({ paints: ["paynes-grey", "burnt-sienna"] })).toEqual(["Payne's gray", "Burnt sienna"]);
   });
 
   it("say once, for the gallery, what he paints with", () => {
     expect(materialsLines()).toEqual([
-      "Daniel Smith watercolours: ultramarine blue, phthalo blue, alizarin crimson, quinacridone red, hansa yellow light, new gamboge, buff titanium, Payne's grey, burnt sienna.",
+      "Daniel Smith watercolors: ultramarine blue, phthalo blue, alizarin crimson, quinacridone red, hansa yellow light, new gamboge, buff titanium, Payne's gray, burnt sienna.",
       "Royal Talens Extra Fine titanium white gouache.",
       "On 100% cotton paper, Baohong or Arches, 300 gsm (140 lb), cold press, about 27 × 21.5 cm.",
     ]);

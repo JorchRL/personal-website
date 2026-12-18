@@ -18,6 +18,14 @@ import { TodoText } from "./TodoText";
 import { headerSize } from "./image-size";
 import { DialFace, LoopFace, ScaffoldFace } from "./blog-components/learning-by-guided-building-with-ai/Faces";
 import { scaffoldComesDown, theDial, theLoop } from "./blog-components/learning-by-guided-building-with-ai/load";
+import { Contract, Decision } from "./blog-components/essay/parts";
+import { widgetsOf } from "./blog-components/essay/Widget";
+import { Essay, Scene, Try } from "./blog-components/paint-with-waves/Essay";
+import { Essay as WatercolorEssay, Scene as CardScene, Try as CardTry } from "./blog-components/watercolor-on-the-gpu/Essay";
+import { FrameDiagram } from "./blog-components/paint-with-waves/FrameDiagram";
+import TwinCheck from "./blog-components/paint-with-waves/TwinCheck";
+import LiveDemo from "./blog-components/watercolor-on-the-gpu/LiveDemo";
+import { InspectorAt } from "./blog-components/paint-with-waves/InspectorFace";
 
 // Each component takes its own props; MDX hands them over as written in the post.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -115,6 +123,28 @@ export function postComponent<P extends object>(
  * 3. Here: `"<slug>": { Name: postComponent(name) },` (import `name` from that load.ts).
  */
 export const postComponents: Record<string, Record<string, Component>> = {
+  // The interactive essay: server parts, with one client panel (the tank).
+  "paint-with-waves": {
+    Essay,
+    Scene,
+    Try,
+    Decision,
+    Contract,
+    Widget: widgetsOf("paint-with-waves"),
+    FrameDiagram,
+    TwinCheck,
+    Inspector: InspectorAt,
+  },
+  // The same kit, its panel the simulator in a frame.
+  "watercolor-on-the-gpu": {
+    Essay: WatercolorEssay,
+    Scene: CardScene,
+    Try: CardTry,
+    Decision,
+    Contract,
+    Widget: widgetsOf("watercolor-on-the-gpu"),
+    LiveDemo,
+  },
   "learning-by-guided-building-with-ai": {
     TheLoop: postComponent(theLoop, LoopFace),
     ScaffoldComesDown: postComponent(scaffoldComesDown, ScaffoldFace),

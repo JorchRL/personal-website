@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Light through two layers of paint, band by band</title>
+    <script>
+      // Widget contract (README.md): the host picks the theme in the address.
+      if (/[#&]theme=print\b/.test(location.hash)) document.documentElement.dataset.theme = "print";
+    </script>
+    <style>
+      :root { color-scheme: dark; --bg: #1b1d23; --page: #2a2e36; --text: #d7dae0; --strong: #fff; --muted: #8b919c;
+        --line: #3b4252; --accent: #61afef; --on-accent: #10131a; --good: #7ec699; --warn: #e5c07b; --bad: #e06c75;
+        --water: #4a6c8c; }
+      :root[data-theme="print"] { color-scheme: light; --bg: #e4e8ea; --page: #eef1f2; --text: #0b0c0e; --strong: #0b0c0e;
+        --muted: #5b6169; --line: #bcc2c6; --accent: #b8300a; --on-accent: #fff; --good: #2e7d4f; --warn: #8a5a00;
+        --bad: #b3261e; --water: #5b86b0; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+      .fig { margin: 0; display: flex; flex-direction: column; }
+      .fig-head { padding: 5px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+      .fig canvas { display: block; width: 100%; height: auto; }
+      .fig-read { padding: 6px 14px; font-size: 14px; border-top: 1px solid var(--line); min-height: 3.2em; }
+      .fig-read b { color: var(--strong); }
+      .fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 14px 12px; font-size: 14px; }
+      .fig-row label { display: flex; align-items: center; gap: 6px; }
+      .fig-row output { min-width: 3.5em; font-variant-numeric: tabular-nums; }
+      .fig-row button { font: inherit; color: var(--text); background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+      .fig-row button[aria-pressed="true"], .fig-row button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <!-- A concept demo for brief 51. The app's own twelve bands (src/core/colour/optics.ts,
+         renderBands) and its own numbers for ultramarine and hansa yellow (K and S, m²/g), put
+         through the app's two functions: layerRT (what a layer sends back and lets through) and
+         over (that layer on a ground). The paper is the app's cold press, a warm white. Wet paint: no
+         dried surface. The same grams in all three arrangements. -->
+    <main>
+      <figure class="fig">
+        <div class="fig-head">Twelve slices of the light that comes back, violet to red. White paper first, then each layer takes its share.</div>
+        <canvas id="view" width="760" height="300" role="img" aria-label="The light that comes back from two layers of paint on paper, in twelve bands, and the colour it makes"></canvas>
+        <div class="fig-read" id="read" aria-live="polite"></div>
+        <div class="fig-row" role="group" aria-label="How the two paints lie">
+          <button type="button" data-way="yellow over blue">yellow over blue</button>
+          <button type="button" data-way="blue over yellow">blue over yellow</button>
+          <button type="button" data-way="mixed">mixed in one layer</button>
+        </div>
+        <div class="fig-row">
+          <label for="blue">ultramarine <input type="range" id="blue" min="0" max="12" step="0.25" value="5" /> <output id="blueOut" for="blue"></output></label>
+          <label for="yellow">hansa yellow <input type="range" id="yellow" min="0" max="6" step="0.1" value="1.5" /> <output id="yellowOut" for="yellow"></output></label>
+        </div>
+      </figure>
+    </main>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("view"), ctx = canvas.getContext("2d");
+      const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+      const PAPER = [0.7682, 0.8212, 0.8409, 0.8567, 0.8732, 0.8972, 0.908, 0.9123, 0.9145, 0.916, 0.9174, 0.9186];
+      const TO_RGB = [
+        [0.05306, 0.01638, 0.001998, -0.01622, -0.08026, -0.3228, -0.06581, 0.1294, 0.1483, 0.393, 0.3922, 0.3508],
+        [-0.05003, -0.02002, -0.01113, 0.003781, 0.06107, 0.4339, 0.2913, 0.2174, 0.0674, 0.04884, -0.01175, -0.03084],
+        [0.3926, 0.2091, 0.1976, 0.1474, 0.1385, 0.01138, -0.03228, -0.02938, -0.01133, -0.01395, -0.006433, -0.003232],
+      ];
+      const BLUE = { K: [0.001723, 0.001157, 0.001493, 0.002744, 0.0124, 0.09723, 0.2025, 0.3368, 0.3666, 0.3302, 0.2602, 0.1708],
+        S: [0.00223, 0.00223, 0.00223, 0.00223, 0.002229, 0.002207, 0.00221, 0.002221, 0.00223, 0.00215, 0.002227, 0.002183] };
+      const YELLOW = { K: [3.735, 3.796, 3.546, 3.491, 3.205, 0.1669, 0.01385, 0.005891, 0.004027, 0.003109, 0.002466, 0.001862],
+        S: [0.007159, 0.005765, 0.01388, 0.01671, 0.0428, 0.08503, 0.0921, 0.0921, 0.0921, 0.0921, 0.0921, 0.0921] };
+      function layerRT(k, s) {
+        const q = Math.sqrt(k * (k + 2 * s)), e = Math.exp(-q), q2 = q * q;
+        const th = q < 0.05 ? 1 - q2 / 3 + (2 * q2 * q2) / 15 : (1 - e * e) / (1 + e * e) / q;
+        const sech = (2 * e) / (1 + e * e), d = (s + k) * th + 1;
+        return [(s * th) / d, sech / d];
+      }
+      const over = (R, T, under) => R + (T * T * under) / (1 - R * under);
+      const lay = (paints, ground) => ground.map((g, b) => {
+        let k = 0, s = 0;
+        for (const [p, mass] of paints) { k += p.K[b] * mass; s += p.S[b] * mass; }
+        return over(...layerRT(k, s), g);
+      });
+      const encode = (x) => { const v = Math.min(1, Math.max(0, x)); return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055; };
+      const colourOf = (R) => `rgb(${TO_RGB.map((row) => Math.round(255 * encode(row.reduce((sum, w, b) => sum + w * R[b], 0)))).join(" ")})`;
+      const paper = PAPER;
+      let way = "yellow over blue", blue = 5, yellow = 1.5;
+      function light() { // what comes back after each layer, from the paper up
+        const b = [BLUE, blue], y = [YELLOW, yellow];
+        if (way === "mixed") return [["paper", paper], ["both paints", lay([b, y], paper)]];
+        const [first, then, names] = way === "yellow over blue" ? [b, y, ["blue", "yellow over it"]] : [y, b, ["yellow", "blue over it"]];
+        const one = lay([first], paper);
+        return [["paper", paper], [names[0], one], [names[1], lay([then], one)]];
+      }
+      function show() {
+        const stages = light(), last = stages.at(-1)[1];
+        ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const gap = 18, side = 150, W = (canvas.width - 28 - side - gap * stages.length) / stages.length, base = 250, tall = 200;
+        stages.forEach(([name, R], k) => {
+          const x0 = 14 + k * (W + gap), w = W / 12, was = k ? stages[k - 1][1] : null;
+          R.forEach((v, b) => {
+            if (was) { ctx.fillStyle = css("--line"); ctx.globalAlpha = 0.6; ctx.fillRect(x0 + b * w + 0.5, base - was[b] * tall, w - 1, was[b] * tall); ctx.globalAlpha = 1; }
+            const only = paper.map((_, i) => (i === b ? 0.9 : 0.12)); // the band's own hue, kept pale enough to read
+            ctx.fillStyle = colourOf(only); ctx.fillRect(x0 + b * w + 0.5, base - v * tall, w - 1, v * tall);
+          });
+          ctx.strokeStyle = css("--muted"); ctx.beginPath(); ctx.moveTo(x0, base + 0.5); ctx.lineTo(x0 + W, base + 0.5); ctx.stroke();
+          ctx.fillStyle = css("--text"); ctx.font = "13px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.fillText(name, x0, base + 20);
+        });
+        const x = canvas.width - side - 14 + gap / 2;
+        ctx.fillStyle = colourOf(paper); ctx.fillRect(x, 50, side, 200); ctx.fillStyle = colourOf(last); ctx.fillRect(x + 16, 66, side - 32, 168);
+        ctx.fillStyle = css("--text"); ctx.fillText("what you see", x, base + 20);
+        const best = last.indexOf(Math.max(...last)), word = ["violet", "violet", "violet", "blue", "blue", "green", "green", "yellow-green", "yellow", "orange", "red", "red"][best];
+        $("read").innerHTML = `<b>${way}</b>: ${Math.round(100 * Math.max(...last))} % of the light comes back in the strongest slice (${word}), and ${Math.round(100 * Math.min(...last))} % in the weakest.`;
+        $("blueOut").textContent = `${blue.toFixed(1)} g/m²`; $("yellowOut").textContent = `${yellow.toFixed(1)} g/m²`;
+        for (const b of document.querySelectorAll("[data-way]")) b.setAttribute("aria-pressed", String(b.dataset.way === way));
+      }
+      for (const b of document.querySelectorAll("[data-way]")) b.addEventListener("click", () => { way = b.dataset.way; show(); });
+      $("blue").addEventListener("input", (e) => { blue = Number(e.target.value); show(); });
+      $("yellow").addEventListener("input", (e) => { yellow = Number(e.target.value); show(); });
+      show();
+      window.concept = { set: (o) => { way = o.way ?? way; blue = o.blue ?? blue; yellow = o.yellow ?? yellow; show(); }, get colour() { return colourOf(light().at(-1)[1]); }, get bands() { return light().at(-1)[1]; } };
+    </script>
+    <script>
+      // Widget contract (README.md): report this page's height to the host frame.
+      if (parent !== window)
+        new ResizeObserver(() => parent.postMessage({ type: "concept:height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
+    </script>
+  </body>
+</html>

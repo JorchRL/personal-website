@@ -84,7 +84,7 @@ describe("compiling an MDX post", () => {
   it("fails on a component posts cannot use, naming the file and line", async () => {
     const at = (body: string) => compileMdx({ slug: "x", file: "x.mdx", body });
     await expect(at("Text.\n\n<Chart />")).rejects.toThrow("x.mdx:3: <Chart> is not a component posts can use");
-    await expect(at('<Toy slug="ripple-tank" />')).rejects.toThrow("x.mdx:1: <Toy> is not a component posts can use");
+    await expect(at('<Toy slug="paint-with-waves" />')).rejects.toThrow("x.mdx:1: <Toy> is not a component posts can use");
   });
 
   it("gives the sample the treatment of a markdown post", async () => {

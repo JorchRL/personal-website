@@ -7,7 +7,7 @@ stack:
   - GDScript
   - Jolt Physics
   - Blender
-description: "A small 3D Zelda-like in a painted-miniature look, in progress in Godot. It is how I am moving into game development, and I build it myself."
+description: "A small 3D Zelda-like in a painted-miniature look, in progress in Godot. I build it myself."
 order: 3
 team: Solo
 figure:
@@ -18,12 +18,11 @@ figure:
   caption: "Dependencies point one way, toward the world's facts. Everything may use the host."
 ---
 
-The Lone Wander is a small 3D Zelda-like I am making in Godot. You explore an
+The Lone Wander is a small 3D Zelda-like I'm making in Godot. You explore an
 overworld, find abilities that open places you could see but not reach, clear its
 dungeons, and meet six or seven people whose stories change with what you say and do.
-It is planned at four to six hours, with a public demo first: the moor, the first
-people, the first dungeon. It is in progress, and it is how I am moving into game
-development.
+The plan is four to six hours, with a public demo first (the moor, the first people, the
+first dungeon). It's in progress, and it's how I'm moving into game development.
 
 ## How I build it
 
@@ -34,9 +33,9 @@ and paste long mechanical code after reading it. Every brief is verified on an a
 key, a copy of the game with a tag at the end of each brief, and my code is reviewed
 after each one.
 
-I tried the faster way first: agents built each brief for me to merge. I ended up
-reviewing code I had not made, and the understanding stayed with the agent. So I build
-it, and keep the architecture in my head.
+I tried the faster way first, where agents built each brief for me to merge. But I ended
+up reviewing code I hadn't made, and the understanding stayed with the agent. So now I
+build it, and the architecture stays in my head.
 
 ## The architecture
 
@@ -57,7 +56,7 @@ down. The ones that shape every script:
   the lock-on or a talk pushes a shot and pops it when done, and the rig blends toward
   the top one.
 
-## What I have built
+## What I've built
 
 The host (scene slot, UI stack, pause, saves, named timers), the wanderer's movement
 (walking, the slide, and a vault and pivot around a staff), the camera rig with shots
@@ -75,28 +74,26 @@ the painted miniature, with no textures and real light and shadow.
 | 2026-11-09 | Game one becomes a traditional Zelda-like. The first idea, a mystery in drifting loops, is kept for a second game. |
 | 2026-11-14 | Briefs become written pull requests, and the architecture is set down on one page. |
 | 2026-11-16 | The vault and pivot round the staff, named timers in the host, and the painted-miniature shader. |
-| 2026-11-19 | The briefs rewritten as fifteen for the demo, plus four for tools and feel. |
+| 2026-11-19 | Briefs rewritten as fifteen for the demo, plus four for tools and feel. |
 
-## Known problems
+## Where it stands
 
-- My build is not playable from start to end yet. There is no combat, no dungeon and
-  no one to talk to: those are the briefs ahead.
-- The pivot round the staff is barely felt. I left it as built, to tune, rework or cut
-  later.
-- The look's data is heavy. The shader needs each corner's distance to the edges of its
-  triangle, so no two triangles share a vertex. Across 440 models that is 412,000
-  triangles, 1.22 million vertices and 104 MB of model files, with no automatic levels
-  of detail. I will look at it again when the next set of models comes in, or when load
-  time, memory or frame time complain.
-- There are no automated tests. The only check is a headless boot that fails on any
-  error in the log.
+You can't play it from start to end yet. Combat, the dungeon and the people to talk to are
+in the briefs ahead. There are no automated tests either, and the check for now is a
+headless boot that fails on any error in the log.
 
-## What is next
+The look has a price. The shader needs each corner's distance to the edges of its
+triangle, so no two triangles share a vertex. Across 440 models that's 412,000 triangles,
+1.22 million vertices and 104 MB of model files, with no automatic levels of detail. I'll
+look at it again when the next set of models comes in, or when load time, memory or frame
+time complain.
 
-I am starting the first of the fifteen briefs for the demo: a stone room at dusk.
+## What's next
+
+I'm starting the first of the fifteen briefs for the demo: a stone room at dusk.
 
 The part I most want to learn is procedural levels. A later brief has me build a
 dungeon tool in the editor. I lay out rooms or generate them from a seed, and the tool
 derives the graph of rooms and the graph of what unlocks what. Then it checks that the
-dungeon can be solved, cannot strand you, has no cheaper bypass, and teaches what a
+dungeon can be solved, can't strand you, has no cheaper bypass, and teaches what a
 lock asks for before you reach it.

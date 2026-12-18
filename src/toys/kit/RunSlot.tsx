@@ -7,6 +7,10 @@
 // live part throws while mounting or later (no WebGL, a lost context), the
 // face stays or comes back.
 //
+// With `auto` the live part starts by itself once a good part of the slot is on
+// screen, except for a visitor who asked for reduced motion or to save data:
+// they get the button. It never takes the focus then.
+//
 // The button sits in a zero-height anchor at the top of the slot and is moved
 // over the face's largest picture with a transform once the page has run, so
 // it never moves anything else on the page. It is hidden until then, and
@@ -33,11 +37,15 @@ type Props = {
   face: ReactNode;
   /** The props for the live part. */
   props?: Record<string, unknown>;
+  /** Start without a click, when it comes into view. */
+  auto?: boolean;
+  /** Shown instead of the face if the live part fails: the face, saying why. */
+  failed?: ReactNode;
 };
 
 type State = "idle" | "loading" | "live" | "failed";
 
-export function RunSlot({ label, load, face, props }: Props) {
+export function RunSlot({ label, load, face, props, auto = false, failed = face }: Props) {
   const slot = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -79,12 +87,12 @@ export function RunSlot({ label, load, face, props }: Props) {
     };
   }, [state]);
 
+  const clicked = useRef(false);
   useEffect(() => {
-    if (state === "live") slot.current?.focus({ preventScroll: true });
+    if (state === "live" && clicked.current) slot.current?.focus({ preventScroll: true });
   }, [state]);
 
-  const run = () => {
-    if (state !== "idle") return;
+  const run = useCallback(() => {
     setState("loading");
     fetchPart().then(
       (part) => {
@@ -93,7 +101,22 @@ export function RunSlot({ label, load, face, props }: Props) {
       },
       () => setState("failed"),
     );
-  };
+  }, [fetchPart]);
+
+  useEffect(() => {
+    const box = slot.current;
+    if (!auto || state !== "idle" || !box) return;
+    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) run();
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [auto, state, run]);
 
   return (
     <div ref={slot} className="live-slot run-slot" data-live={Part ? "live" : "face"} tabIndex={-1}>
@@ -108,7 +131,10 @@ export function RunSlot({ label, load, face, props }: Props) {
             disabled={state !== "idle"}
             onPointerEnter={() => void fetchPart().catch(() => {})}
             onFocus={() => void fetchPart().catch(() => {})}
-            onClick={run}
+            onClick={() => {
+              clicked.current = true;
+              run();
+            }}
           >
             {state === "idle" && (
               <>
@@ -121,7 +147,7 @@ export function RunSlot({ label, load, face, props }: Props) {
         </div>
       )}
       {Part ? (
-        <FaceOnError face={face}>
+        <FaceOnError face={failed}>
           <Part {...props} />
         </FaceOnError>
       ) : (

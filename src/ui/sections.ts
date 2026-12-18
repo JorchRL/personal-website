@@ -1,7 +1,7 @@
 import { released } from "../toys/released";
 
 // The site's sheets, numbered in one place. The sections are in the running
-// head and the title block; /cv and /work-with-me follow them, linked from the
+// head and the title block; /cv follows them, linked from the
 // pages. A sheet's number is its place among the sheets this build shows (Work
 // is Sheet 01), so hiding one renumbers the ones after it.
 
@@ -14,13 +14,10 @@ export const sections = [
 ];
 
 /** The sheets after the sections: not in the running head. */
-export const laterSheets = [
-  { href: "/cv", label: "CV" },
-  { href: "/work-with-me", label: "Work with me" },
-];
+export const laterSheets = [{ href: "/cv", label: "CV" }];
 
 // /toys is hidden on a production deploy until at least one toy is released
-// (src/toys/released.ts; CLAUDE.md, "Releasing a toy").
+// (src/toys/released.ts; docs/guides/toys.md).
 
 type Env = Record<string, string | undefined>;
 type Sheet = { href: string; label: string; no: string };

@@ -22,14 +22,14 @@ figure:
   caption: "The game is a library that the platform layer loads and reloads. The platform owns the memory, the pixels and the window."
 ---
 
-Plain Engine is a game engine and a game I am writing by hand, to learn, not to ship.
+Plain Engine is a game engine and a game I'm writing by hand, to learn, not to ship.
 It follows Casey Muratori's Handmade Hero, with two changes: macOS and POSIX instead of
 Win32, and raylib only for the window, input polling and the GL context. The loop,
-timing, memory, assets and gameplay are written by hand. It is in progress.
+timing, memory, assets and gameplay are written by hand. It's in progress.
 
 I write every line that compiles. An AI model writes a short brief for each milestone
 and leaves scaffold comments in the source; I type the code, build and run after every
-step, and it reviews my diff for bugs that change behaviour. The build is a hand-written
+step, and it reviews my diff for bugs that change behavior. The build is a hand-written
 script with strict warnings on, and a compiler warning counts as a bug.
 
 ## What works today
@@ -48,7 +48,7 @@ script with strict warnings on, and a compiler warning counts as a bug.
 | Platform services: file I/O for the game, asserts, debug builds | Planned | |
 
 **Hardware target.** One machine, the one I write it on: a Mac with Apple silicon
-(arm64), macOS 15.6, Apple Clang 17. Nothing else is built or tested. There is no frame
+(arm64), macOS 15.6, Apple Clang 17. Nothing else is built or tested. There's no frame
 budget yet. The loop uses a fixed step of 1/60 s and sleeps 16 ms a frame, so the
 game's clock runs slower than a real one; a real clock is milestone 4.
 
@@ -60,13 +60,13 @@ state. Three things make that work.
 
 1. **The platform owns the memory.** The engine reserves one block with `mmap` and
    hands the game a pointer to it. The game keeps its state there, because a global in
-   the library does not survive a reload.
+   the library doesn't survive a reload.
 2. **One signature, defined once.** An early version cast the loaded symbol to a
    function type by hand. With every warning on, the compiler said nothing, and the
    program crashed: the cast lied about the function's signature. Now one macro defines
    the signature, and both sides use it.
 3. **Reload by file identity.** Handmade Hero copies the DLL before loading it, because
-   Windows locks a loaded DLL. macOS does not, and here the copy does harm: `cp`
+   Windows locks a loaded DLL. macOS doesn't, and here the copy does harm: `cp`
    rewrites the same file in place, so the loader hands back the image it already has,
    with the old code. Apple's linker writes a new file and renames it into place, so
    loading the same path again gets the new code. The rule I took from it: port the
@@ -80,8 +80,8 @@ the reload, which shows that the memory layout is the contract between the two s
 ## Pixels
 
 The engine owns a backbuffer. The game writes pixels into it, and the engine draws it
-through raylib each frame. The game draws a gradient, and a colour change shows up live
-across a reload. The game never includes raylib: that is the boundary.
+through raylib each frame. The game draws a gradient, and a color change shows up live
+across a reload. The game never includes raylib: that's the boundary.
 
 ## Next
 

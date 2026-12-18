@@ -28,7 +28,7 @@ export type CvProject = {
 
 export const cv = {
   summary:
-    "Led the rebuild of Whiz.Study, a test-prep platform with about 100,000 students when I left, and designed its exam engine, its LLM content pipeline and its AI tutor. Main engineer on Twinteraction, 3D tours of real places in the browser, for three years. Now building a game in Godot and an engine in C++, to move into game development.",
+    "As tech lead, led the rebuild of Whiz.Study, a test-prep platform with about 100,000 students when I left, and designed its exam engine, its LLM content pipeline and its AI tutor. Main engineer on Twinteraction, 3D tours of real places in the browser, for three years. Now building a game in Godot and an engine in C++.",
 
   experience: [
     {
@@ -54,7 +54,7 @@ export const cv = {
         "Main engineer on **Twinteraction**, a platform that turns **3D scans of real places** into tours people walk through in the browser.",
         "Re-architected its **tour engine**, which runs tours defined in JSON, into an **engine core with feature plugins**. Old and new ran side by side while features moved over one at a time.",
         "Built new features on it: a **chatbot** that answers from a knowledge base kept per tour, quizzes, and a bridge to learning platforms over **LTI**. Integrated our tours with **Moodle** courses.",
-        "Did most of the **maintenance, optimisation and debugging**, and ran the **Kubernetes** setup. Set up unit tests with **Vitest in CI**, then integration and end-to-end tests.",
+        "Did most of the **maintenance, optimization and debugging**, and ran the **Kubernetes** setup. Set up unit tests with **Vitest in CI**, then integration and end-to-end tests.",
       ],
     },
   ] satisfies CvEntry[],

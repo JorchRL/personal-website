@@ -1,4 +1,4 @@
-// 03 Contact: the email, large; what to include and when Jorge replies; the
+// 02 Contact: the email, large; what to include and when Jorge replies; the
 // profiles, with rel="me".
 
 import { home } from "@content/home";

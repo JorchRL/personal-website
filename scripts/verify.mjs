@@ -38,8 +38,8 @@
 //    at once; without JavaScript the slides stack as a list; at 390 px they
 //    are a row to swipe through, and the page does not scroll sideways.
 // 7. Wide screens: the home page, /work, a work page, /art, a painting's page,
-//    /blog, a long post, an MDX post (where drafts are built), /about, /cv and
-//    /work-with-me, at 1920,
+//    /blog, a long post, an MDX post (where drafts are built), /about and
+//    /cv, at 1920,
 //    2560 and 3440 px wide (900 high): nothing visible in <main> is cut at the
 //    screen's edges or by a box that clips it (scripts/lib/edge-clip.mjs), and
 //    the page does not scroll sideways.
@@ -162,7 +162,7 @@ const SCREENSHOTS = [
 ];
 // Step 7: the wide screens.
 const WIDE = [1920, 2560, 3440];
-const WIDE_PAGES = ["/", "/work", "/work/twinteraction", "/art", PAINTING, "/blog", POST, "/blog/learning-by-guided-building-with-ai", "/about", "/cv", "/work-with-me"];
+const WIDE_PAGES = ["/", "/work", "/work/twinteraction", "/art", PAINTING, "/blog", POST, "/blog/learning-by-guided-building-with-ai", "/about", "/cv"];
 // The debugging port is how Lighthouse drives the same browser.
 const browser = await chromium.launch({ args: ["--remote-debugging-port=9223"] });
 

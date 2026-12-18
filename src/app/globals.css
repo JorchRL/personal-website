@@ -1231,67 +1231,6 @@
     text-underline-offset: 0.2em;
   }
 
-  /* Two doors */
-  .doors {
-    margin-top: 34px;
-    row-gap: 40px;
-  }
-
-  .door {
-    grid-column: span 6;
-    display: flex;
-    flex-direction: column;
-    padding-top: 12px;
-    border-top: 1px solid var(--rule);
-  }
-
-  .door h3 {
-    margin: 6px 0 0;
-    font-size: clamp(32px, 3.4vw, 50px);
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 0.95;
-  }
-
-  .door p {
-    margin: 16px 0 0;
-    max-width: 30em;
-    font-size: 17px;
-    line-height: 1.45;
-  }
-
-  .door ul {
-    list-style: none;
-    margin: 18px 0 0;
-    padding: 0;
-    border-top: 1px solid var(--hair);
-  }
-
-  .door li {
-    padding: 7px 0;
-    border-bottom: 1px solid var(--hair);
-    font-size: 15px;
-  }
-
-  .door li a:hover {
-    text-decoration-line: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-  }
-
-  .door li::before {
-    content: "\2014";
-    font-family: var(--mono);
-    color: var(--ink-3);
-    margin-right: 10px;
-  }
-
-  .door .actions {
-    margin-top: auto;
-    padding-top: 22px;
-  }
-
   /* Contact */
   /* As the name: its j's ink starts 0.0166em in, so the box moves left by
      that much and the accent rule starts where the ink does. */
@@ -2024,6 +1963,17 @@
     text-transform: uppercase;
   }
 
+  /* In a list (/blog, /work), beside a large title. */
+  .posts mark.draft-mark,
+  .rows mark.draft-mark {
+    display: inline-block;
+    margin: 0 0 0 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.4;
+    vertical-align: middle;
+  }
+
   mark.todo {
     padding: 0 0.25em;
     color: var(--ink);
@@ -2358,10 +2308,6 @@
     .posts .ti {
       grid-column: 1 / -1;
       font-size: 21px;
-    }
-
-    .door {
-      grid-column: 1 / -1;
     }
 
     .big-mail {

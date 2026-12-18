@@ -31,7 +31,7 @@ tags, menus and quizzes. Editors build a tour; visitors play it. In a guided exc
 a guide moves through the space and every guest's camera follows.
 
 I was its main engineer from 2023 to 2026. Most of my work was maintenance,
-optimisation and debugging, and I re-architected the tour engine into an engine core
+optimization and debugging, and I re-architected the tour engine into an engine core
 with feature plugins. One of the things I liked most was integrating our interactive
 tours with Moodle courses.
 
@@ -55,7 +55,7 @@ feature asks another to do, events for what has happened, and UI components that
 registry renders into a single React root. Core features load first; plugin features
 are optional and switched on by configuration.
 
-I did not rewrite it in one go. Old and new ran side by side, with adapters between
+I didn't rewrite it in one go. Old and new ran side by side, with adapters between
 them, and features moved over one at a time. New work went straight onto the new
 architecture: a chatbot that answers from a knowledge base kept per tour, quizzes,
 menus, a command palette, and a bridge to learning platforms over LTI that reads and
@@ -65,12 +65,12 @@ posts scores.
 
 A guide's camera moves go to every guest over Socket.IO, and each guest queues them and
 replays them in order. Joining an excursion depended on a global reference to the 3D
-viewer that was not always ready. I moved the join and the camera listeners into the
+viewer that wasn't always ready. I moved the join and the camera listeners into the
 viewer's load callback, so they bind to the instance that has just loaded.
 
 ## Loading, visibility and cost
 
-Much of the debugging was tracking down costly behaviour that was hard to trace.
+Much of the debugging was tracking down costly behavior that was hard to trace.
 
 A tour is a scanned space split into rooms, and its models load in stages rather than
 all at once. I reworked the code that decides what loads next so it handles every layout
@@ -83,7 +83,7 @@ function, with tests for each case.
 Some editor-only helpers were being created for every placed model, even though they
 stayed hidden, and together they cost a lot of CPU time. I took them out.
 
-To check what a scene really holds, I added a button to the editor that exports the
+To see what a scene actually holds, I added a button to the editor that exports the
 whole scene as glTF, the scan's mesh included at its current level of detail.
 
 ## Tests
@@ -93,5 +93,4 @@ end-to-end tests.
 
 ## Kubernetes
 
-The app ran on a Kubernetes setup that was there before me. I ran it, and learned
-Kubernetes doing so.
+The Kubernetes setup was there before me. I ran it, and that's how I learned Kubernetes.

@@ -2,7 +2,7 @@
 // section): five soft letters that fall into a pile and can be grabbed. The
 // face is a still of the frame it opens on, the letters lined up at rest; the
 // live part (Live.tsx) mounts over it when the visitor presses Run. The face
-// wraps itself in RunSlot (kit), like the ripple tank.
+// wraps itself in RunSlot (kit), like every toy.
 
 import { RunSlot } from "../kit/RunSlot";
 import type { FaceProps, ToyManifest } from "../types";

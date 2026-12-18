@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPagePost, getPagePosts } from "@/content/posts";
 import { Mdx } from "@/content/Mdx";
+import { Editable } from "@/edit/Editable";
 import { PostArticle, postMetadata } from "@/ui/PostArticle";
 import "@/content/mdx.css";
 
@@ -29,6 +30,7 @@ export default async function MdxPostPage({ params }: Props) {
   return (
     <PostArticle slug={post.slug}>
       <Mdx post={post} />
+      <Editable file={post.file} />
     </PostArticle>
   );
 }

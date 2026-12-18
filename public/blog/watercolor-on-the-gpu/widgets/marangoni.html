@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The surface pulls from paint to clear water</title>
+    <script>
+      // Widget contract (README.md): the host picks the theme in the address.
+      if (/[#&]theme=print\b/.test(location.hash)) document.documentElement.dataset.theme = "print";
+    </script>
+    <style>
+      /* The briefs page's colours, as in stages.html. */
+      :root { color-scheme: dark; --bg: #1b1d23; --page: #2a2e36; --text: #d7dae0; --strong: #fff; --muted: #8b919c;
+        --line: #3b4252; --accent: #61afef; --on-accent: #10131a; --good: #7ec699; --warn: #e5c07b; --bad: #e06c75;
+        --water: #4a6c8c; }
+      /* The site's palette (jrlgs.dev, light), picked by #theme=print (README.md). */
+      :root[data-theme="print"] { color-scheme: light; --bg: #e4e8ea; --page: #eef1f2; --text: #0b0c0e; --strong: #0b0c0e;
+        --muted: #5b6169; --line: #bcc2c6; --accent: #b8300a; --on-accent: #fff; --good: #2e7d4f; --warn: #8a5a00;
+        --bad: #b3261e; --water: #5b86b0; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; overflow: hidden; background: var(--bg); color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+      .fig { margin: 0; display: flex; flex-direction: column; }
+      .fig-head { padding: 5px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+      .fig canvas { display: block; width: 100%; height: auto; }
+      .fig-read { padding: 6px 14px; font-size: 14px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+      .fig-read b { color: var(--strong); }
+      .fig-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 14px 12px; font-size: 14px; }
+      .fig-row label { display: flex; align-items: center; gap: 6px; flex: 1 1 260px; }
+      .fig-row input { flex: 1 1 auto; }
+      .fig-row output { min-width: 4.5em; font-variant-numeric: tabular-nums; }
+      .fig-row button { font: inherit; padding: 2px 12px; background: var(--page); color: var(--text); border: 1px solid var(--line); border-radius: 4px; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <!-- A concept demo for the vehicle brief (T08 step 4, commit c93ca5b). One row of
+         cells across two touching strokes on a flat, sealed sheet: paint at tea
+         strength on the left, clear water on the right, the same depth. The model's
+         terms: γ = γ_w − min(κ c, Π_max), and its steady flux under the drag 3ν q / h²,
+         q = −(h³ / 3ν) ∂P/∂x + (h² / 2ν) ∂(γ/ρ)/∂x with P = g h − (γ_w/ρ) ∂²h/∂x².
+         The vehicle and the colour ride with the water (upwind). No grain, no drying,
+         no paper drinking: so the front here goes on, where the app's stops. -->
+    <main>
+      <figure class="fig">
+        <div class="fig-head">The paint's vehicle lowers the surface tension γ. The surface is pulled toward the higher γ, from the paint into the clear water, and drags the film with it.</div>
+        <canvas id="view" width="760" height="300" role="img" aria-label="A cross-section of a thin film across two strokes: paint on the left, clear water on the right, with its depth, its colour and the surface tension along it"></canvas>
+        <div class="fig-read" id="read" aria-live="off"></div>
+        <div class="fig-row">
+          <label for="dg">Δγ, paint against water <input type="range" id="dg" min="0" max="50" step="1" value="5" /></label>
+          <output id="dgOut" for="dg"></output>
+          <label for="h0">the film <input type="range" id="h0" min="10" max="100" step="5" value="30" /></label>
+          <output id="h0Out" for="h0"></output>
+          <button id="play" type="button">Pause</button>
+          <button id="again" type="button">Restart</button>
+        </div>
+      </figure>
+    </main>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("view"), ctx = canvas.getContext("2d");
+      const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+      // Water at 20 °C, in mm and s (src/core/water/params.ts).
+      const G = 9806.65, NU = 1.0034, RHO = 998.2, GAMMA_W = 0.07275, CAP = 0.025;
+      const toMm3PerS2 = (nPerM) => (nPerM / RHO) * 1e9; // γ/ρ in mm³/s²
+      const N = 64, DX = 0.5, JOIN = 24, SPEED = 2; // 32 mm of sheet, the join at 12 mm; 2× real time
+      let h, gv, tS, dgNPerM, h0Mm, playing = true;
+      function restart() {
+        dgNPerM = Number($("dg").value) / 10 / 1000; h0Mm = Number($("h0").value) / 1000;
+        h = new Float64Array(N).fill(h0Mm);
+        gv = new Float64Array(N).map((_, i) => (i < JOIN ? h0Mm : 0)); // the vehicle, as c/c₀ times h
+        tS = 0;
+        $("dgOut").textContent = `${(dgNPerM * 1000).toFixed(1)} mN/m`;
+        $("h0Out").textContent = `${Math.round(h0Mm * 1000)} µm`;
+      }
+      const lossNPerM = (i) => Math.min(dgNPerM * (gv[i] / h[i]), CAP); // κ c, up to the cap
+      const q = new Float64Array(N + 1);
+      function step() { // one explicit step, its length from the stability limits
+        const s = new Float64Array(N), p = new Float64Array(N);
+        let hMax = 0;
+        for (let i = 0; i < N; i += 1) {
+          s[i] = toMm3PerS2(GAMMA_W - lossNPerM(i)); hMax = Math.max(hMax, h[i]);
+          const lap = (h[Math.max(0, i - 1)] - 2 * h[i] + h[Math.min(N - 1, i + 1)]) / (DX * DX);
+          p[i] = G * h[i] - toMm3PerS2(GAMMA_W) * lap;
+        }
+        let uMax = 1e-9;
+        for (let f = 1; f < N; f += 1) {
+          const hf = 0.5 * (h[f - 1] + h[f]);
+          q[f] = (-(hf ** 3) / (3 * NU)) * ((p[f] - p[f - 1]) / DX) + ((hf * hf) / (2 * NU)) * ((s[f] - s[f - 1]) / DX);
+          uMax = Math.max(uMax, Math.abs(q[f]) / hf);
+        }
+        const dt = Math.min((3 * NU * DX ** 4) / (20 * toMm3PerS2(GAMMA_W) * hMax ** 3), (0.4 * DX) / uMax);
+        const nh = h.slice(), ng = gv.slice();
+        for (let f = 1; f < N; f += 1) {
+          const up = q[f] > 0 ? f - 1 : f; // the vehicle rides with the water, from upstream
+          const moved = dt * q[f] / DX, carried = moved * (gv[up] / h[up]);
+          nh[f - 1] -= moved; nh[f] += moved; ng[f - 1] -= carried; ng[f] += carried;
+        }
+        for (let i = 0; i < N; i += 1) { h[i] = Math.max(nh[i], 1e-6); gv[i] = Math.max(ng[i], 0); }
+        tS += dt;
+        return dt;
+      }
+      function frontMm() { // where the colour is a tenth of the paint's, past the join
+        let i = JOIN;
+        while (i < N && gv[i] / h[i] > 0.1) i += 1;
+        return (i - JOIN) * DX;
+      }
+      function behindUm() { return Math.min(...h.slice(0, JOIN)) * 1000; }
+      const X0 = 56, X1 = 744, W = X1 - X0, FTOP = 18, FBOT = 190, GTOP = 214, GBOT = 268;
+      const px = (i) => X0 + (i / N) * W;
+      function text(str, x, y, color = css("--text"), size = 12, align = "left") {
+        ctx.font = `${size}px system-ui, sans-serif`; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(str, x, y);
+      }
+      function draw() {
+        ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const hTop = Math.max(2 * h0Mm, ...h) * 1.05, py = (mm) => FBOT - (mm / hTop) * (FBOT - FTOP);
+        for (let i = 0; i < N; i += 1) { // the film, its colour by the vehicle's strength
+          const x = px(i), c = Math.min(1, gv[i] / h[i]);
+          ctx.fillStyle = css("--water"); ctx.fillRect(x, py(h[i]), W / N + 0.5, FBOT - py(h[i]));
+          ctx.globalAlpha = 0.9 * c; ctx.fillStyle = css("--bad"); ctx.fillRect(x, py(h[i]), W / N + 0.5, FBOT - py(h[i])); ctx.globalAlpha = 1;
+        }
+        ctx.strokeStyle = css("--muted"); ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(X0, py(h0Mm)); ctx.lineTo(X1, py(h0Mm)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = css("--text"); ctx.beginPath(); ctx.moveTo(X0, FBOT + 0.5); ctx.lineTo(X1, FBOT + 0.5); ctx.stroke();
+        text(`${Math.round(hTop * 1000)} µm`, X0 - 6, FTOP + 8, css("--muted"), 10.5, "right");
+        text("0", X0 - 6, FBOT + 3, css("--muted"), 10.5, "right");
+        text("paint", X0 + 6, FTOP + 10, css("--strong")); text("clear water", X1 - 6, FTOP + 10, css("--strong"), 12, "right");
+        const xj = px(JOIN), xf = xj + (frontMm() / (N * DX)) * W;
+        ctx.strokeStyle = css("--warn"); ctx.beginPath(); ctx.moveTo(xj, FTOP + 18); ctx.lineTo(xj, FBOT); ctx.stroke();
+        text("the join", xj - 6, FTOP + 30, css("--warn"), 11.5, "right");
+        if (xf > xj + 1) { ctx.strokeStyle = css("--strong"); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xf, FTOP + 18); ctx.lineTo(xf, FBOT); ctx.stroke(); ctx.setLineDash([]); text("the colour's front", xf + 6, FTOP + 30, css("--strong"), 11.5); }
+        // The surface tension along the film, and where it pulls.
+        const gLow = GAMMA_W - Math.max(dgNPerM, 1e-4) * 1.15, gy = (n) => GBOT - ((n - gLow) / (GAMMA_W - gLow)) * (GBOT - GTOP);
+        ctx.strokeStyle = css("--good"); ctx.lineWidth = 2; ctx.beginPath();
+        for (let i = 0; i < N; i += 1) { const y = gy(GAMMA_W - lossNPerM(i)); i ? ctx.lineTo(px(i + 0.5), y) : ctx.moveTo(px(0.5), y); }
+        ctx.stroke(); ctx.lineWidth = 1;
+        text("γ, the surface tension, in mN/m", X0 + 6, GTOP - 6, css("--good"), 11.5);
+        text("72.8", X0 - 6, gy(GAMMA_W) + 4, css("--muted"), 10.5, "right");
+        text(`${((GAMMA_W - dgNPerM) * 1000).toFixed(1)}`, X0 - 6, gy(GAMMA_W - dgNPerM) + 4, css("--muted"), 10.5, "right");
+        let qMax = 0, iMax = JOIN; for (let f = 1; f < N; f += 1) if (q[f] > qMax) { qMax = q[f]; iMax = f; }
+        if (qMax > 1e-6) { // an arrow on the surface where the pull is strongest
+          const x = px(iMax), y = py(h[iMax]) - 10, len = 34; ctx.fillStyle = ctx.strokeStyle = css("--strong");
+          ctx.beginPath(); ctx.moveTo(x - len / 2, y); ctx.lineTo(x + len / 2, y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x + len / 2 + 6, y); ctx.lineTo(x + len / 2 - 2, y - 4); ctx.lineTo(x + len / 2 - 2, y + 4); ctx.fill();
+        }
+        for (let mm = 0; mm < N * DX; mm += 4) text(`${mm}`, X0 + (mm / (N * DX)) * W, GBOT + 18, css("--muted"), 10.5, "center");
+        text("mm", X1 - 14, GBOT + 18, css("--muted"), 10.5, "right");
+      }
+      function show() {
+        const behind = behindUm(), h0 = h0Mm * 1000;
+        $("read").innerHTML = dgNPerM === 0 ? `t = <b>${tS.toFixed(1)} s</b> · one surface tension everywhere: nothing pulls, and the colour stays behind the join`
+          : `t = <b>${tS.toFixed(1)} s</b> · the colour is <b>${frontMm().toFixed(1)} mm</b> into the water · the film behind it is down to <b>${behind.toFixed(0)} µm</b> of ${h0.toFixed(0)}`;
+        $("play").textContent = playing ? "Pause" : "Play";
+        draw();
+      }
+      function advance(simS) { const end = tS + simS; while (tS < end) step(); }
+      function frame() {
+        if (playing && tS < 60) { advance(SPEED / 60); show(); }
+        requestAnimationFrame(frame);
+      }
+      for (const id of ["dg", "h0"]) $(id).addEventListener("input", () => { restart(); show(); });
+      $("again").addEventListener("click", () => { restart(); show(); });
+      $("play").addEventListener("click", () => { playing = !playing; show(); });
+      restart();
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { playing = false; advance(10); }
+      show();
+      requestAnimationFrame(frame);
+      window.concept = {
+        restart, advance,
+        get timeS() { return tS; },
+        get frontMm() { return frontMm(); },
+        get behindUm() { return behindUm(); },
+      };
+    </script>
+    <script>
+      // Widget contract (README.md): report this page's height to the host frame.
+      if (parent !== window)
+        new ResizeObserver(() => parent.postMessage({ type: "concept:height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
+    </script>
+  </body>
+</html>

@@ -1,13 +1,12 @@
 // The markdown twins: every post at /blog/<slug>.md, every work page at
-// /work/<slug>.md, every painting at /art/<slug>.md, and /cv.md, /work-with-me.md and /about.md, for agents. A short header of facts, the body as written,
+// /work/<slug>.md, every painting at /art/<slug>.md, and /cv.md and /about.md, for agents. A short header of facts, the body as written,
 // links made absolute, the old blog's widget lines and every TODO left out.
 // An .mdx post's components become plain lines (src/content/mdx-plain.ts).
 
-import { studioRoles, studioRolesNote, whyGames } from "@content/about";
+import { teamRoles, teamRolesNote } from "@content/about";
 import { hire } from "@content/hire";
 import { home } from "@content/home";
 import { site } from "@content/site";
-import { workWithMe } from "@content/work-with-me";
 import { CV_PATH, CV_PDF, type Cv } from "@/content/cv";
 import {
   enquiryHref,
@@ -127,37 +126,7 @@ export function cvMarkdown(cv: Cv): string {
   ], body);
 }
 
-/** /work-with-me.md: the page for contract clients. */
-export function workWithMeMarkdown(): string {
-  const body = [
-    `${site.role} ${workWithMe.lead}`,
-    "",
-    site.proof,
-    "",
-    "## What I take on",
-    "",
-    ...workWithMe.offers.flatMap((o) => [`### ${o.title}`, "", o.text, "", `See: [${o.proof.label}](${o.proof.href})`, ""]),
-    "## How it works",
-    "",
-    `- Contract: ${hire.route}`,
-    `- Time zone: ${hire.timeZone} ${hire.overlap}`,
-    ...(stripTodos(workWithMe.hours) ? [`- Hours: ${stripTodos(workWithMe.hours)}`] : []),
-    `- Rates: ${workWithMe.rates}`,
-    ...(stripTodos(hire.english) ? [`- Languages: ${stripTodos(hire.english)}`] : []),
-    "",
-    "## How to start",
-    "",
-    ...workWithMe.steps.map((step, i) => `${i + 1}. ${step}`),
-    "",
-  ].join("\n");
-  return document(
-    "Work with me",
-    [`- ${site.availability}`, `- Web page: ${absoluteUrl("/work-with-me")}`, `- Email: ${site.email}`],
-    body,
-  );
-}
-
-/** /about.md: content/about.md, then the roles, the skills, why games and how to hire. */
+/** /about.md: content/about.md, then the roles, the skills and how to reach him. */
 export function aboutMarkdown(about: string): string {
   const cell = (text: string) => stripTodos(text).replace(/\|/g, "\\|");
   const rows = getSkills()
@@ -166,11 +135,11 @@ export function aboutMarkdown(about: string): string {
   const body = [
     about.trim(),
     "",
-    "## Roles I fit at a studio",
+    "## Roles I'd fit in a team",
     "",
-    studioRolesNote,
+    teamRolesNote,
     "",
-    ...studioRoles.map((r) => `- **${r.role}.** ${r.proof} See: ${absoluteUrl(r.href)}`),
+    ...teamRoles.map((r) => `- **${r.role}.** ${r.proof} See: ${absoluteUrl(r.href)}`),
     "",
     "## Skills",
     "",
@@ -178,13 +147,12 @@ export function aboutMarkdown(about: string): string {
     "| --- | --- | --- | --- |",
     ...rows,
     "",
-    ...(stripTodos(whyGames) ? ["## Why games", "", whyGames, ""] : []),
-    "## How to hire me",
+    "## Contact",
     "",
-    `- Contract: ${hire.route}`,
+    `- Email: ${site.email}. ${home.include}`,
     `- Time zone: ${hire.timeZone} ${hire.overlap}`,
     ...(stripTodos(hire.english) ? [`- Languages: ${stripTodos(hire.english)}`] : []),
-    `- Email: ${site.email}. ${home.include}`,
+    `- Contract: ${hire.route}`,
     `- CV: ${absoluteUrl(CV_PATH)} (PDF: ${absoluteUrl(CV_PDF)})`,
   ].join("\n");
   return document(`About ${site.name}`, [`- ${site.availability}`, `- Web page: ${absoluteUrl("/about")}`], body);

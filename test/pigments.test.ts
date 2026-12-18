@@ -30,9 +30,9 @@ describe("content/pigments.ts", () => {
     for (const [key, paint] of Object.entries(paints)) {
       const facts = paintFacts[key as keyof typeof paintFacts];
       expect([...facts.pigments], key).toEqual([...paint.pigments]);
-      for (const field of ["transparency", "staining", "granulation", "lightfastness", "behaviour", "look"] as const)
+      for (const field of ["transparency", "staining", "granulation", "lightfastness", "behavior", "look"] as const)
         expect(facts[field], `${key}.${field}`).toBeTruthy();
-      expect(facts.behaviour.text.length, key).toBeGreaterThan(20);
+      expect(facts.behavior.text.length, key).toBeGreaterThan(20);
       for (const tone of Object.values(facts.look)) expect(tone, key).toMatch(/^#[0-9a-f]{6}$/);
     }
   });

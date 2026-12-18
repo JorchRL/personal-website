@@ -111,7 +111,7 @@ export function PostArticle({ slug, children }: { slug: string; children: ReactN
           <div className="wide">
             <dt>Status</dt>
             <dd>
-              <Link href="/work-with-me" prefetch={false} data-track="post_head_hire">
+              <Link href="/about" data-track="post_head_hire">
                 {site.open} <span aria-hidden="true">→</span>
               </Link>
             </dd>

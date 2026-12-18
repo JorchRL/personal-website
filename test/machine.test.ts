@@ -120,12 +120,12 @@ describe("llms.txt", () => {
     const pages = getAllWork();
     const text = buildLlmsTxt(posts, pages, getAllArt());
     expect(text.startsWith(`# ${site.name}\n`)).toBe(true);
-    expect(text).toContain(`> ${site.roles}`);
+    expect(text).toContain(`> ${site.role}`);
     for (const p of posts) expect(text).toContain(`(${site.url}/blog/${p.slug}.md)`);
     for (const w of pages) expect(text).toContain(`(${site.url}/work/${w.slug}.md)`);
     for (const p of getAllArt()) expect(text).toContain(`(${site.url}/art/${p.slug}.md)`);
     // The gallery says once what he paints with.
-    expect(text).toContain("Daniel Smith watercolours:");
+    expect(text).toContain("Daniel Smith watercolors:");
   });
 
   it("says how a painting was made only when it is set", () => {
@@ -164,7 +164,7 @@ describe("markdown twins", () => {
     expect(md.startsWith("# A painting\n")).toBe(true);
     for (const line of [
       "- Year: 2026",
-      "- Medium: Watercolour and gouache",
+      "- Medium: Watercolor and gouache",
       "- Paper: Arches, 100% cotton, 300 gsm (140 lb), cold press",
       "- Size: About 27 × 21.5 cm",
       "- Paints and pigments: Ultramarine blue (PB29), Titanium white gouache (PW6)",
@@ -199,8 +199,8 @@ describe("JSON-LD", () => {
     expect(person.name).toBe(site.name);
     expect(person.sameAs).toEqual(Object.values(site.social));
     // Both his trades, not the CV's engineering role alone.
-    expect(person.disambiguatingDescription).toBe(site.roles);
-    expect(person.description).toContain(site.roles);
+    expect(person.disambiguatingDescription).toBe(site.role);
+    expect(person.description).toContain(site.role);
   });
 
   it("describes a post as a BlogPosting without TODOs", () => {
@@ -257,7 +257,7 @@ describe("JSON-LD", () => {
       dateCreated: "2026",
       artform: "Painting",
       material: ["Ultramarine blue (PB29)", "Titanium white gouache (PW6)"],
-      artMedium: "Watercolour and gouache",
+      artMedium: "Watercolor and gouache",
       artworkSurface: "Paper (Arches, 100% cotton, 300 gsm (140 lb), cold press)",
       // The usual sheet, upright like its picture.
       width: { "@type": "Distance", name: "21.5 cm" },
@@ -346,8 +346,7 @@ describe("contact events", () => {
   });
 
   it("let a link name its own event, and leave every other link alone", () => {
-    expect(contactEvent(`${site.url}/cv`, "door_hiring")).toBe("door_hiring");
-    expect(contactEvent(`${site.url}/work-with-me`, "door_contract")).toBe("door_contract");
+    expect(contactEvent(`${site.url}/about`, "post_head_hire")).toBe("post_head_hire");
     expect(contactEvent(`${site.url}/cv`, "not_an_event")).toBe("cv_open");
     expect(contactEvent(`${site.url}/blog`)).toBeNull();
     expect(contactEvent("https://github.com/someone-else")).toBeNull();
