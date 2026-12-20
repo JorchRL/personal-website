@@ -19,9 +19,9 @@ export type ShowcaseItem = { tab?: string; note?: string } & (
 );
 
 export const showcase: ShowcaseItem[] = [
+  { kind: "work", slug: "watercolor-simulator" },
   { kind: "work", slug: "whiz-study" },
   { kind: "work", slug: "twinteraction" },
   { kind: "work", slug: "the-lone-wander" },
   { kind: "work", slug: "plain-engine" },
-  { kind: "art", slugs: ["towards-the-light-of-carcosa", "tangerines", "cherry-blossom"] },
 ];

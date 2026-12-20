@@ -21,22 +21,16 @@
 //    first 10,000 px of a longer page: a browser cannot capture much more).
 //    The home page at 1440 px is its first screen, then one per section
 //    (home-<section>-1440.jpg).
-// 6. The home page's showcase (src/widgets/showcase, in the deck of
-//    src/widgets/Deck.tsx), at 1440 × 900 and 1280 × 720: the bar is a
-//    tablist, one tab per slide of content/showcase.ts; a long vertical wheel
-//    scroll from the top of the page to the title block never changes the
-//    marked slide and never moves the deck sideways; each tab selects its slide
-//    (whole, marked, named in the hash) and the deck is as tall as that slide,
-//    its top where it was; a sideways scroll on the deck marks the next slide;
-//    the arrow keys and the next button move between slides. A slide's address
-//    opens on it; the old home sections' (#work, #experience, and #writing and
-//    #now while the showcase has a post or the Now slide) open on the first
-//    slide of their kind; #contact opens on Contact. At 768, 1024, 1280, 1440,
-//    1920 and 2560 px wide, 720 and 900 high, no slide's
-//    scrollWidth exceeds its clientWidth, nothing in it passes its right edge,
-//    and the page does not scroll sideways. With reduced motion a tab switches
-//    at once; without JavaScript the slides stack as a list; at 390 px they
-//    are a row to swipe through, and the page does not scroll sideways.
+// 6. The home page's showcase (src/widgets/showcase, a list with the
+//    selected item's figure beside it), at 1440 × 900 and 1280 × 720: one row
+//    per item of content/showcase.ts; a click on a row shows its figure and
+//    only that one, names it in the hash and does not scroll the page. An
+//    item's address opens on it, and so do the old home sections' (#work,
+//    #experience); #contact opens on Contact. At 768, 1024, 1280, 1440, 1920
+//    and 2560 px wide, 720 and 900 high, nothing in the showcase passes its
+//    right edge and the page does not scroll sideways. Without JavaScript the
+//    first figure shows, and an item's address shows its own; at 390 px the
+//    figure opens under its row.
 // 7. Wide screens: the home page, /work, a work page, /art, a painting's page,
 //    /blog, a long post, an MDX post (where drafts are built), /about and
 //    /cv, at 1920,
@@ -121,26 +115,18 @@ function overflowing() {
   };
 }
 
-/** The deck's state: the marked tab, the hash, the section showing, and the deck's box. */
-function deckState() {
-  const deck = document.querySelector(".deck")?.getBoundingClientRect();
-  const view = document.querySelector(".deck-view");
-  const box = view?.getBoundingClientRect();
-  const panels = [...document.querySelectorAll(".deck-panel")];
-  const panel = box && panels.find((p) => Math.abs(p.getBoundingClientRect().left - box.left) < 2);
-  const after = [...document.querySelectorAll(".doc > .cell")].find((c) => deck && c.getBoundingClientRect().top >= deck.bottom - 1);
+/** The showcase's state: its items, the ones marked, the figures showing, the hash, the scroll. */
+function showcaseState() {
+  const items = [...document.querySelectorAll(".sc-item")];
+  const showing = items.filter((i) => getComputedStyle(i.querySelector(".sc-fig")).display !== "none");
   return {
-    tabs: document.querySelectorAll("[role=tab]").length,
-    tab: document.querySelector("[role=tab][aria-selected=true]")?.getAttribute("aria-controls") ?? null,
+    ids: items.map((i) => i.id),
+    marked: items.filter((i) => i.hasAttribute("data-current")).map((i) => i.id),
+    showing: showing.map((i) => i.id),
     hash: location.hash,
-    panel: panel?.id ?? null,
-    scrollLeft: view ? Math.round(view.scrollLeft) : null,
-    deckTop: deck ? Math.round(deck.top) : null,
-    // The view is as tall as the tallest section, cut (clip-path) to the one showing.
-    height: box ? Math.round(box.height - (parseFloat(getComputedStyle(document.querySelector(".deck")).getPropertyValue("--deck-cut")) || 0)) : null,
-    sheet: panel ? Math.round(panel.querySelector(".deck-sheet").getBoundingClientRect().height) : null,
-    // What follows the deck sits right under the section showing.
-    gap: after && deck ? Math.round(after.getBoundingClientRect().top - deck.bottom) : null,
+    scrollY: Math.round(scrollY),
+    top: Math.round(document.querySelector(".sc")?.getBoundingClientRect().top ?? NaN),
+    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   };
 }
 
@@ -284,18 +270,17 @@ console.log(`\n— 5. Screenshots into ${SHOT_DIR}/`);
       });
       await page.waitForLoadState("networkidle");
       await page.waitForTimeout(1500);
-      // The home page's deck shows one section at a time: its first screen,
-      // then each section through its tab.
-      if (await page.locator("[role=tab]").count()) {
+      // The home page's showcase shows one figure at a time: its first
+      // screen, then each item through its row, then the sections after it.
+      if (await page.locator(".sc-row").count()) {
         await page.screenshot({ path: `${SHOT_DIR}/${name}-${width}.jpg`, quality: 80 });
-        for (const tab of await page.locator("[role=tab]").all()) {
-          await tab.click();
-          await page.waitForTimeout(1200);
-          const id = (await tab.getAttribute("aria-controls")).replace("panel-", "");
+        for (const id of await page.$$eval(".sc-item", (els) => els.map((e) => e.id))) {
+          await page.click(`#${id} > .sc-row`);
+          await page.evaluate((id) => document.getElementById(id).querySelector(".sc-row").scrollIntoView({ block: "start", behavior: "instant" }), id);
+          await page.waitForTimeout(600);
           await page.screenshot({ path: `${SHOT_DIR}/${name}-${id}-${width}.jpg`, quality: 80 });
         }
-        // The stacked sections after the deck.
-        for (const id of await page.$$eval(".doc > .cell .sec[id]", (els) => els.filter((e) => !e.closest(".deck")).map((e) => e.id))) {
+        for (const id of await page.$$eval(".doc > .cell .sec[id]", (els) => els.filter((e) => e.id !== "showcase").map((e) => e.id))) {
           await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: "start", behavior: "instant" }), id);
           await page.waitForTimeout(600);
           await page.screenshot({ path: `${SHOT_DIR}/${name}-${id}-${width}.jpg`, quality: 80 });
@@ -315,7 +300,7 @@ console.log(`\n— 5. Screenshots into ${SHOT_DIR}/`);
   console.log(`  ${SCREENSHOTS.length * 2} screenshots`);
 }
 
-console.log("\n— 6. The home page's deck");
+console.log("\n— 6. The home page's showcase");
 {
   for (const [width, height] of [
     [1440, 900],
@@ -325,177 +310,113 @@ console.log("\n— 6. The home page's deck");
     const ctx = await browser.newContext({ viewport: { width, height } });
     const page = await ctx.newPage();
     await page.goto(base + "/", { waitUntil: "networkidle" });
-    const first = await page.evaluate(deckState);
-    if (first.tabs < 2) {
-      fail(`/ at ${size}: the bar is not a tablist (${first.tabs} tabs)`);
+    const first = await page.evaluate(showcaseState);
+    if (first.ids.length < 2 || first.showing.join() !== first.ids[0]) {
+      fail(`/ at ${size}: the showcase does not open on its first item (${JSON.stringify(first)})`);
       await ctx.close();
       continue;
     }
-    // A long vertical wheel scroll, the pointer over the deck most of the way:
-    // the page goes by, the deck stays on its section.
-    const changes = new Set();
-    for (let i = 0; i < 80; i++) {
-      await page.mouse.move(width / 2, height / 2);
-      await page.mouse.wheel(0, 150);
-      await page.waitForTimeout(40);
-      const s = await page.evaluate(deckState);
-      if (s.tab !== first.tab || s.scrollLeft !== first.scrollLeft) changes.add(`${s.tab} at ${s.scrollLeft}`);
-    }
-    await page.waitForTimeout(800);
-    const atEnd = await page.evaluate(() => Math.round(document.querySelector(".tblock").getBoundingClientRect().bottom) <= innerHeight);
-    const last = await page.evaluate(deckState);
-    if (changes.size || last.tab !== first.tab || last.hash !== "") fail(`/ at ${size}: scrolling down the page moved the deck (${[...changes].join(", ")}; hash ${last.hash})`);
-    if (!atEnd) fail(`/ at ${size}: scrolling down did not reach the title block`);
-    // Each tab: its section, the deck as tall as it, the deck's top where it was, what follows right under it.
-    await page.evaluate(() => scrollTo({ top: document.querySelector(".deck").getBoundingClientRect().top + scrollY, behavior: "instant" }));
+    // Each row: its figure and only that one, named in the hash, the page where it was.
+    await page.evaluate(() => scrollTo({ top: document.querySelector(".sc").getBoundingClientRect().top + scrollY - 80, behavior: "instant" }));
     await page.waitForTimeout(300);
-    const ids = await page.$$eval("[role=tab]", (tabs) => tabs.map((t) => t.getAttribute("aria-controls").replace("panel-", "")));
-    for (const id of ids) {
-      const before = await page.evaluate(deckState);
-      await page.click(`#tab-${id}`);
-      await page.waitForTimeout(1200);
-      const s = await page.evaluate(deckState);
-      if (s.tab !== `panel-${id}` || s.hash !== `#${id}` || s.panel !== `panel-${id}`)
-        fail(`/ at ${size}: tab ${id} shows ${s.panel}, marks ${s.tab}, hash ${s.hash}`);
-      if (Math.abs(s.height - s.sheet) > 1) fail(`/ at ${size}: on ${id} the deck is ${s.height} px tall, its section ${s.sheet} px`);
-      if (Math.abs(s.deckTop - before.deckTop) > 1) fail(`/ at ${size}: selecting ${id} moved the deck's top from ${before.deckTop} to ${s.deckTop} px`);
-      if (s.gap !== null && Math.abs(s.gap - first.gap) > 1) fail(`/ at ${size}: on ${id} what follows the deck is ${s.gap} px under it (${first.gap} on the first)`);
+    for (const id of [...first.ids].reverse()) {
+      const before = await page.evaluate(showcaseState);
+      // Clicked in the page: Playwright's own click first scrolls the row into view.
+      await page.evaluate((id) => document.querySelector(`#${id} > .sc-row`).click(), id);
+      await page.waitForTimeout(200);
+      const s = await page.evaluate(showcaseState);
+      if (s.showing.join() !== id || s.marked.join() !== id || s.hash !== `#${id}`)
+        fail(`/ at ${size}: row ${id} shows ${s.showing}, marks ${s.marked}, hash ${s.hash}`);
+      if (Math.abs(s.scrollY - before.scrollY) > 1) fail(`/ at ${size}: choosing ${id} scrolled the page from ${before.scrollY} to ${s.scrollY} px`);
     }
-    // A sideways scroll on the deck (a two-finger swipe): the next section.
-    await page.click(`#tab-${ids[0]}`);
-    await page.waitForTimeout(1200);
-    const box = await page.locator(".deck-view").boundingBox();
-    await page.mouse.move(box.x + box.width / 2, box.y + Math.min(200, box.height / 2));
-    await page.mouse.wheel(Math.round(box.width * 0.6), 0);
-    await page.waitForTimeout(1200);
-    const swiped = await page.evaluate(deckState);
-    if (swiped.tab !== `panel-${ids[1]}` || swiped.panel !== `panel-${ids[1]}`) fail(`/ at ${size}: a sideways scroll left ${swiped.panel} showing, ${swiped.tab} marked`);
-    // The arrow keys.
-    await page.click(`#tab-${ids[0]}`);
-    await page.waitForTimeout(1200);
-    await page.keyboard.press("ArrowRight");
-    await page.waitForTimeout(1200);
-    const k = await page.evaluate(deckState);
-    const focused = await page.evaluate(() => document.activeElement?.id);
-    if (k.tab !== `panel-${ids[1]}` || focused !== `tab-${ids[1]}`) fail(`/ at ${size}: ArrowRight left ${k.tab} marked, focus on ${focused}`);
-    // The next button.
-    await page.click(".deck-steps button[aria-label=Next]");
-    await page.waitForTimeout(1200);
-    const n = await page.evaluate(deckState);
-    if (n.panel !== `panel-${ids[2]}` || n.tab !== `panel-${ids[2]}`) fail(`/ at ${size}: Next left ${n.panel} showing`);
     await ctx.close();
-    console.log(`  ${size}: the page scrolls past the deck untouched; ${ids.length} tabs, each its section, the deck as tall as it`);
+    console.log(`  ${size}: ${first.ids.length} rows, each shows its own figure, the page stays put`);
   }
-  // Opened on a section: in the deck (and an alias), and a stacked one after it.
+  // Opened on an item (and an old section's address), and on Contact.
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
-    const first = (kind) => page.evaluate((kind) => document.querySelector(`.slide[data-kind=${kind}]`)?.id, kind);
     await page.goto(base + "/", { waitUntil: "networkidle" });
-    const [work, now, post] = [await first("work"), await first("now"), await first("post")];
-    // A slide's own address (a work page's), then the old sections'; #now and
-    // #writing only while the showcase has the Now slide or a post.
+    const work = await page.evaluate(() => document.querySelector(".sc-item[data-kind=work]")?.id);
     for (const [address, id] of [
       ["/#work-twinteraction", "work-twinteraction"],
-      ...(now ? [["/#now", now]] : []),
       ["/#work", work],
       ["/#experience", work],
-      ...(post ? [["/#writing", post]] : []),
     ]) {
       await page.goto(base + "/blog", { waitUntil: "networkidle" });
       await page.goto(base + address, { waitUntil: "networkidle" });
       await page.waitForTimeout(600);
-      const s = await page.evaluate(deckState);
-      if (s.panel !== `panel-${id}` || s.tab !== `panel-${id}` || s.deckTop < -1 || s.deckTop > 900 * 0.6)
-        fail(`${address} opens on ${s.panel} (marked ${s.tab}), the deck's top at ${s.deckTop} px`);
+      const s = await page.evaluate(showcaseState);
+      const row = await page.evaluate((id) => Math.round(document.querySelector(`#${id} > .sc-row`).getBoundingClientRect().top), id);
+      if (s.showing.join() !== id || row < 0 || row > 200) fail(`${address} opens on ${s.showing}, its row at ${row} px`);
     }
     await page.goto(base + "/blog", { waitUntil: "networkidle" });
     await page.goto(base + "/#contact", { waitUntil: "networkidle" });
     await page.waitForTimeout(600);
-    const c = await page.evaluate(() => {
-      const r = document.getElementById("contact").getBoundingClientRect();
-      return { top: Math.round(r.top), inDeck: !!document.getElementById("contact").closest(".deck"), hash: location.hash };
-    });
+    const c = await page.evaluate(() => ({ top: Math.round(document.getElementById("contact").getBoundingClientRect().top), hash: location.hash }));
     // At its top, or as high as the end of the page lets it go.
     const atEnd = await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
-    if (c.inDeck || c.top < -2 || (c.top > 2 && !atEnd) || c.hash !== "#contact") fail(`/#contact opens with Contact at ${c.top} px (in the deck: ${c.inDeck}, hash ${c.hash})`);
+    if (c.top < -2 || (c.top > 2 && !atEnd) || c.hash !== "#contact") fail(`/#contact opens with Contact at ${c.top} px (hash ${c.hash})`);
     await ctx.close();
   }
-  // Nothing in the deck is wider than its panel.
+  // Nothing in the showcase is wider than it.
   {
     let checked = 0;
     for (const width of [768, 1024, 1280, 1440, 1920, 2560]) {
       for (const height of [720, 900]) {
-        const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+        const ctx = await browser.newContext({ viewport: { width, height } });
         const page = await ctx.newPage();
         await page.goto(base + "/", { waitUntil: "networkidle" });
-        for (const tab of await page.locator("[role=tab]").all()) {
-          await tab.click();
-          await page.waitForTimeout(200);
-          const id = await tab.getAttribute("aria-controls");
-          const r = await page.evaluate((id) => {
-            const panel = document.getElementById(id);
-            const box = panel.getBoundingClientRect();
-            const past = [...panel.querySelectorAll("*")]
+        for (const id of await page.$$eval(".sc-item", (els) => els.map((e) => e.id))) {
+          await page.click(`#${id} > .sc-row`);
+          const r = await page.evaluate(() => {
+            const box = document.querySelector(".sc").getBoundingClientRect();
+            const past = [...document.querySelectorAll(".sc *")]
               .map((el) => [el, el.getBoundingClientRect()])
-              .filter(([, r]) => r.width > 0 && r.right > box.right + 0.5)
+              .filter(([el, r]) => r.width > 1 && r.right > box.right + 0.5 && !el.closest(".sr-only"))
               .map(([el, r]) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} by ${Math.round(r.right - box.right)} px`);
-            return {
-              scrollWidth: panel.scrollWidth,
-              clientWidth: panel.clientWidth,
-              page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-              past: past.slice(0, 3),
-            };
-          }, id);
+            return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, past: past.slice(0, 3) };
+          });
           const where = `/ at ${width} × ${height}, ${id}`;
-          if (r.scrollWidth > r.clientWidth) fail(`${where}: scrollWidth ${r.scrollWidth} > clientWidth ${r.clientWidth}`);
-          if (r.past.length) fail(`${where}: past the panel's right edge: ${r.past.join("; ")}`);
+          if (r.past.length) fail(`${where}: past the showcase's right edge: ${r.past.join("; ")}`);
           if (r.page > 0) fail(`${where}: the page scrolls sideways by ${r.page} px`);
           checked++;
         }
         await ctx.close();
       }
     }
-    console.log(`  nothing wider than its panel: ${checked} panels at 10 sizes`);
+    console.log(`  nothing wider than the showcase: ${checked} items at 12 sizes`);
   }
-  // Reduced motion: the deck, a tab switching at once.
+  // Without JavaScript: the first figure, then an item's own through its address.
   {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto(base + "/", { waitUntil: "networkidle" });
-    const ids = await page.$$eval("[role=tab]", (tabs) => tabs.map((t) => t.getAttribute("aria-controls")));
-    if (!ids.length) fail("/ with reduced motion: no tabs");
-    else {
-      await page.click(`[aria-controls=${ids[ids.length - 1]}]`);
-      await page.waitForTimeout(50);
-      const s = await page.evaluate(deckState);
-      if (s.panel !== ids[ids.length - 1]) fail(`/ with reduced motion: a tab did not switch at once (${s.panel} showing)`);
-      else console.log("  reduced motion: the deck, a tab switching at once");
-    }
+    const first = await page.evaluate(showcaseState);
+    await page.goto(base + `/#${first.ids[1]}`, { waitUntil: "networkidle" });
+    const second = await page.evaluate(showcaseState);
+    if (first.showing.join() !== first.ids[0] || second.showing.join() !== first.ids[1])
+      fail(`/ with no JavaScript: shows ${first.showing} first, ${second.showing} at #${first.ids[1]}`);
+    else console.log("  no JavaScript: the first figure, then an item's own at its address");
     await ctx.close();
   }
-  // Without JavaScript: the slides stacked as a list; at 390 px, a row to swipe through.
-  for (const [label, options] of [
-    ["no JavaScript", { viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }],
-    ["390 px", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
-  ]) {
-    const ctx = await browser.newContext(options);
+  // At 390 px: a row's figure opens under it.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     await page.goto(base + "/", { waitUntil: "networkidle" });
-    const r = await page.evaluate(() => {
-      const boxes = [...document.querySelectorAll(".deck .slide")].map((s) => s.getBoundingClientRect());
-      return {
-        slides: boxes.length,
-        tabs: document.querySelectorAll("[role=tab]").length,
-        links: document.querySelectorAll(".index a[href^='#']").length,
-        stacked: boxes.every((r, i) => i === 0 || r.top >= boxes[i - 1].bottom),
-        row: boxes.every((r, i) => i === 0 || (Math.abs(r.top - boxes[0].top) < 2 && r.left > boxes[i - 1].left)),
-        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      };
-    });
-    const ok = !r.tabs && r.links === r.slides && r.sideways <= 0 && (label === "390 px" ? r.row : r.stacked);
-    if (!ok) fail(`/ with ${label}: not the slides ${label === "390 px" ? "in a row" : "stacked"} with in-page links (${JSON.stringify(r)})`);
-    else console.log(`  ${label}: ${r.slides} slides ${label === "390 px" ? "in a row to swipe" : "stacked"}, ${r.links} in-page links`);
+    const { ids } = await page.evaluate(showcaseState);
+    await page.click(`#${ids[1]} > .sc-row`);
+    await page.waitForTimeout(200);
+    const r = await page.evaluate((id) => {
+      const item = document.getElementById(id);
+      const row = item.querySelector(".sc-row").getBoundingClientRect();
+      const fig = item.querySelector(".sc-fig").getBoundingClientRect();
+      return { under: fig.height > 0 && fig.top >= row.bottom - 1, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    }, ids[1]);
+    const s = await page.evaluate(showcaseState);
+    if (!r.under || r.sideways > 0 || s.showing.join() !== ids[1]) fail(`/ at 390 px: the figure is not under its row (${JSON.stringify(r)}, showing ${s.showing})`);
+    else console.log("  390 px: a row's figure opens under it");
     await ctx.close();
   }
 }

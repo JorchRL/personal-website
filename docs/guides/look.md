@@ -27,5 +27,5 @@ part (running head, title block, sections, rows, the first screen, plates, prose
   (`--measure`); code, displayed maths, tables and lone pictures may run wider. Pictures
   multiply onto the paper.
 - A missing fact shows as `mark.todo`: mono, on an accent tint, dashed outline.
-- Motion: the name wipes in, the first screen rises, and a tab slides the showcase to
-  its slide, only without `prefers-reduced-motion` (then the deck switches at once).
+- Motion: the name wipes in and the first screen rises, only without
+  `prefers-reduced-motion`. The showcase switches figures at once.

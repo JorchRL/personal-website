@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="t">
+<title id="t">The watercolor simulator: clients above, the paper and the brush in the core on the GPU, the fields below as data</title>
+<text x="48" y="108" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="28" font-weight="600" fill="#0b0c0e" text-anchor="start" letter-spacing="1">CLIENTS</text>
+<text x="48" y="142" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="22" font-weight="400" fill="#5b6169" text-anchor="start">hosts</text>
+<text x="48" y="212" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="22" font-weight="400" fill="#464b52" text-anchor="start">public API</text>
+<line x1="189.0" y1="205" x2="286" y2="205" stroke="#b9bec2" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="48" y="296" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="28" font-weight="600" fill="#0b0c0e" text-anchor="start" letter-spacing="1">CORE</text>
+<text x="48" y="330" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="22" font-weight="400" fill="#5b6169" text-anchor="start">on the GPU</text>
+<text x="48" y="410" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="22" font-weight="400" fill="#464b52" text-anchor="start">CPU twins</text>
+<line x1="175.7" y1="403" x2="286" y2="403" stroke="#b9bec2" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="48" y="500" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="28" font-weight="600" fill="#0b0c0e" text-anchor="start" letter-spacing="1">FIELDS</text>
+<text x="48" y="534" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="22" font-weight="400" fill="#5b6169" text-anchor="start">data</text>
+<rect x="300" y="64" width="262" height="104" fill="none" stroke="#0b0c0e" stroke-width="2.5"/>
+<text x="324" y="110" font-family="'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0b0c0e" text-anchor="start">Painting app</text>
+<text x="324" y="148" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#464b52" text-anchor="start">paint by hand</text>
+<rect x="590" y="64" width="262" height="104" fill="none" stroke="#0b0c0e" stroke-width="2.5"/>
+<text x="614" y="110" font-family="'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#0b0c0e" text-anchor="start">Essay scenes</text>
+<text x="614" y="148" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#464b52" text-anchor="start">scripted strokes</text>
+<rect x="880" y="64" width="272" height="104" fill="none" stroke="#5b6169" stroke-width="1.5" stroke-dasharray="8 7"/>
+<text x="904" y="110" font-family="'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="32" font-weight="700" fill="#5b6169" text-anchor="start">Game</text>
+<text x="904" y="148" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#5b6169" text-anchor="start">next, same API</text>
+<line x1="431" y1="168" x2="431" y2="228" stroke="#ff3f0f" stroke-width="3"/>
+<path d="M422 226 L431 240 L440 226 Z" fill="#ff3f0f"/>
+<line x1="721" y1="168" x2="721" y2="228" stroke="#ff3f0f" stroke-width="3"/>
+<path d="M712 226 L721 240 L730 226 Z" fill="#ff3f0f"/>
+<line x1="1016" y1="168" x2="1016" y2="228" stroke="#5b6169" stroke-width="1.5"/>
+<path d="M1007 226 L1016 240 L1025 226 Z" fill="#5b6169"/>
+<rect x="300" y="240" width="552" height="124" fill="#0b0c0e"/>
+<text x="328" y="302" font-family="'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="50" font-weight="800" fill="#eef1f2" text-anchor="start">Paper</text>
+<text x="328" y="342" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="22" font-weight="400" fill="#c3c8cc" text-anchor="start">solvers step the fields</text>
+<rect x="880" y="240" width="272" height="124" fill="none" stroke="#0b0c0e" stroke-width="2.5"/>
+<text x="904" y="292" font-family="'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" fill="#0b0c0e" text-anchor="start">Brush</text>
+<text x="904" y="330" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#464b52" text-anchor="start">bristles touch,</text>
+<text x="904" y="354" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#464b52" text-anchor="start">water trades</text>
+<line x1="880" y1="302" x2="866" y2="302" stroke="#ff3f0f" stroke-width="3"/>
+<path d="M868 293 L854 302 L868 311 Z" fill="#ff3f0f"/>
+<line x1="360" y1="440" x2="360" y2="378" stroke="#ff3f0f" stroke-width="3"/>
+<path d="M351 380 L360 366 L369 380 Z" fill="#ff3f0f"/>
+<rect x="300" y="440" width="120" height="150" fill="none" stroke="#0b0c0e" stroke-width="2"/>
+<text x="360" y="530" font-family="'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0b0c0e" text-anchor="middle">Water</text>
+<text x="360" y="562" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="14" font-weight="400" fill="#464b52" text-anchor="middle">per cell</text>
+<line x1="503" y1="440" x2="503" y2="378" stroke="#ff3f0f" stroke-width="3"/>
+<path d="M494 380 L503 366 L512 380 Z" fill="#ff3f0f"/>
+<rect x="443" y="440" width="120" height="150" fill="none" stroke="#0b0c0e" stroke-width="2"/>
+<text x="503" y="530" font-family="'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0b0c0e" text-anchor="middle">Pigment</text>
+<text x="503" y="562" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="14" font-weight="400" fill="#464b52" text-anchor="middle">per paint</text>
+<line x1="646" y1="440" x2="646" y2="378" stroke="#ff3f0f" stroke-width="3"/>
+<path d="M637 380 L646 366 L655 380 Z" fill="#ff3f0f"/>
+<rect x="586" y="440" width="120" height="150" fill="none" stroke="#0b0c0e" stroke-width="2"/>
+<text x="646" y="530" font-family="'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0b0c0e" text-anchor="middle">Gum</text>
+<text x="646" y="562" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="14" font-weight="400" fill="#464b52" text-anchor="middle">per cell</text>
+<line x1="789" y1="440" x2="789" y2="378" stroke="#ff3f0f" stroke-width="3"/>
+<path d="M780 380 L789 366 L798 380 Z" fill="#ff3f0f"/>
+<rect x="729" y="440" width="120" height="150" fill="none" stroke="#0b0c0e" stroke-width="2"/>
+<text x="789" y="530" font-family="'Schibsted Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#0b0c0e" text-anchor="middle">Grain</text>
+<text x="789" y="562" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="14" font-weight="400" fill="#464b52" text-anchor="middle">per 0.125 mm</text>
+<text x="880" y="500" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#464b52" text-anchor="start">each solver has a</text>
+<text x="880" y="528" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#464b52" text-anchor="start">CPU twin; the physics</text>
+<text x="880" y="556" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#464b52" text-anchor="start">tests run on it</text>
+</svg>

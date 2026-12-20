@@ -92,9 +92,8 @@ src/toys/           The toys: registry.ts (one line per toy), released.ts (the
                     ToyPost.tsx (a toy page's link to its post). See toys.md.
 src/widgets/        The home document: one folder per widget (intro, showcase,
                     contact), the registry, Grid (the cells, numbered), showcase (01
-                    Showcase: its slides, from content/showcase.ts) and Deck (slides
-                    under a tab bar, in a sideways scroller; its numbers in
-                    deckGeometry.ts).
+                    Showcase: its items, from content/showcase.ts, as a list
+                    with the selected one's figure beside it; Picker marks it).
 scripts/            check.mjs (pnpm check), todo-report.mjs (pnpm todos),
                     art-prepare/ (pnpm art:prepare: a painting's picture and close-up files from
                     its scan; its own package.json, so its depth model never installs

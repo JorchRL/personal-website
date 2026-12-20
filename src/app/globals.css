@@ -503,144 +503,154 @@
     min-width: 0;
   }
 
-  /* ---------- the showcase's deck (src/widgets/Deck.tsx, src/widgets/showcase) ----------
-     Stacked, as a plain list of items, without JavaScript from 768 px: the
-     panels lay out no box of their own, so the slides follow one another
-     and the bar is a list of in-page links. Under 768 px the slides are a
-     row the visitor swipes through (below, with the phone's rules). Where
-     the deck's query matches (DECK_QUERY in src/widgets/deckGeometry.ts,
-     repeated at the end of this file), one slide shows at a time under the
-     bar. */
-  .deck {
-    min-width: 0;
-    margin-top: 28px;
+  /* ---------- the showcase's list (src/widgets/showcase) ----------
+     Every item is a row on the left; the selected one's figure sits on the
+     right, level with the list, and stays in view while the rows scroll by.
+     Under 768 px the figure opens under its own row. */
+  .sc {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: calc(var(--gap) * 2);
+    align-content: start;
+    border-top: 2px solid var(--rule);
   }
 
-  .deck-panel,
-  .deck-sheet {
+  .sc-item {
     display: contents;
   }
 
-  .deck-mark {
+  .sc-row {
+    grid-column: 1;
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 18px 0 18px 16px;
+    border-bottom: 1px solid var(--hair);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* An address that names an item (or an older one, .alias) lands with the
+     row a little under the top of the screen. */
+  .sc-row {
+    scroll-margin-top: 72px;
+  }
+
+  .sc-row .alias {
+    position: absolute;
+    top: -72px;
+  }
+
+  .sc-row::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18px;
+    bottom: 18px;
+    width: 2px;
+    background: transparent;
+  }
+
+  .sc-row:hover {
+    background: var(--paper-2);
+  }
+
+  .sc-item[data-current] > .sc-row::before {
+    background: var(--accent);
+  }
+
+  .sc-no {
+    font-size: 11px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .sc-no b {
+    margin-right: 6px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sc-title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .sc-facts {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .sc-note {
+    font-weight: 600;
+  }
+
+  .sc-lead {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .sc-fig {
+    grid-column: 2;
+    grid-row: 1 / span var(--n);
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    display: none;
+    padding-top: 18px;
+  }
+
+  .sc-item[data-current] > .sc-fig {
+    display: block;
+  }
+
+  /* Without JavaScript, a row's link (#id) shows its own figure. */
+  .sc:not([data-on]):has(.sc-item:target) .sc-item[data-current]:not(:target) > .sc-fig {
     display: none;
   }
 
-  .showcase .index {
-    margin-top: 0;
+  .sc:not([data-on]) .sc-item:target > .sc-fig {
+    display: block;
   }
 
-  /* The bar, from 768 px: one cell per slide, ruled like a title block: the
-     number and kind, then the name. */
-  @media (min-width: 768px) {
-    .showcase .index {
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      padding: 0;
+  .sc-fig .slide-frame {
+    border-top: 1px solid var(--rule);
+  }
+
+  .sc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 14px 0 0;
+  }
+
+  @media (max-width: 767px) {
+    .sc {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .showcase .index ol {
-      display: grid;
-      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-      gap: 0;
+    .sc-row,
+    .sc-fig {
+      grid-column: 1;
+      grid-row: auto !important;
     }
 
-    .showcase .index li + li {
-      border-left: 1px solid var(--hair);
-    }
-
-    .showcase .index a {
-      display: block;
-      height: 100%;
-      padding: 8px 10px 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      font-size: 10.5px;
-      color: var(--ink-3);
-    }
-
-    .showcase .index li:first-child a {
-      padding-left: 0;
-    }
-
-    .showcase .index a b {
-      margin-right: 4px;
-    }
-
-    .showcase .index a .nm {
-      display: block;
-      margin-top: 4px;
-      font-family: var(--sans);
-      /* The bar's labels set figures tabular; in a name that widens the dot (Whiz.Study). */
-      font-variant-numeric: normal;
-      font-size: 14px;
-      font-weight: 650;
-      line-height: 1.2;
-      letter-spacing: -0.005em;
-      text-transform: none;
-      color: var(--ink);
-    }
-
-    .showcase .index a:hover .nm {
-      text-decoration-line: underline;
-      text-decoration-color: var(--accent);
-      text-decoration-thickness: 2px;
-      text-underline-offset: 0.2em;
-    }
-
-    .showcase .index a:hover,
-    .showcase .index a:hover b {
-      text-decoration: none;
+    .sc-fig {
+      position: static;
+      padding: 4px 0 24px;
+      border-bottom: 1px solid var(--hair);
     }
   }
 
-  /* 768 to 1100 px, with six slides or more: the cells in rows of three, the
-     arrows last. Five or fewer keep the one row they have on a wide screen. */
-  @media (min-width: 768px) and (max-width: 1100px) {
-    .showcase .index:has(li:nth-child(6)) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .showcase .index:has(li:nth-child(6)) ol {
-      display: contents;
-    }
-
-    .showcase .index:has(li:nth-child(6)) li:nth-child(3n + 1) {
-      border-left: 0;
-    }
-
-    .showcase .index:has(li:nth-child(6)) li:nth-child(3n + 1) a {
-      padding-left: 0;
-    }
-
-    .showcase .index:has(li:nth-child(6)) li:nth-child(n + 4),
-    .showcase .index:has(li:nth-child(6)) .deck-steps {
-      border-top: 1px solid var(--hair);
-    }
-
-    .showcase .index:has(li:nth-child(6)) .deck-steps {
-      justify-content: stretch;
-    }
-
-    .showcase .index:has(li:nth-child(6)) .deck-steps button {
-      flex: 1;
-    }
-  }
-
-  /* A slide: the figure in a ruled frame on the left, the text on the right.
-     One frame for every kind, so slides are about the same height. */
-  .slide {
-    /* Its own containing block: what it hides for screen readers (.sr-only)
-       stays inside its panel. */
-    position: relative;
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    column-gap: var(--gap);
-    align-items: start;
-    margin-top: 56px;
-  }
-
+  /* An item's figure: one ruled frame for every kind, so the list keeps its height. */
   .slide-frame {
     grid-column: 1 / span 6;
     position: relative;
@@ -782,100 +792,6 @@
 
   .slide-now p {
     margin: 0;
-  }
-
-  .slide-text {
-    grid-column: 8 / span 5;
-  }
-
-  .slide-kind {
-    margin: 0;
-  }
-
-  .slide-kind b {
-    margin-right: 6px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .slide-title {
-    margin: 12px 0 0;
-    font-size: clamp(34px, 3.4vw, 54px);
-    line-height: 0.95;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    text-wrap: balance;
-  }
-
-  .slide-facts {
-    margin: 14px 0 0;
-    color: var(--ink-2);
-  }
-
-  .slide-note {
-    margin: 14px 0 0;
-    font-weight: 600;
-  }
-
-  .slide-lead {
-    margin: 14px 0 0;
-    max-width: 34em;
-    font-size: 16px;
-    line-height: 1.5;
-    color: var(--ink-2);
-  }
-
-  .slide .more {
-    display: inline-block;
-    margin-top: 18px;
-  }
-
-  /* Under 768 px: the slides are a row to swipe through, the next one
-     peeking at the edge, each its figure above its text. */
-  @media (max-width: 767px) {
-    .showcase .index a .k {
-      display: none;
-    }
-
-    .showcase .deck-view {
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-      margin-inline: calc(-1 * var(--margin));
-      padding-inline: var(--margin);
-      scroll-padding-inline: var(--margin);
-    }
-
-    .showcase .deck-view::-webkit-scrollbar {
-      display: none;
-    }
-
-    .showcase .deck-track {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--gap);
-    }
-
-    .showcase .deck-panel {
-      display: block;
-      flex: 0 0 86%;
-      min-width: 0;
-      scroll-snap-align: start;
-    }
-
-    .showcase .deck-sheet {
-      display: block;
-    }
-
-    .showcase .slide {
-      margin-top: 24px;
-      display: block;
-    }
-
-    .showcase .slide-text {
-      margin-top: 16px;
-    }
   }
 
   /* ---------- first screen ---------- */
@@ -2539,139 +2455,6 @@
       to {
         clip-path: inset(0 0 0 0);
       }
-    }
-  }
-
-  /* ---------- the deck, on ----------
-     The bar, then the view: a box that shows one slide and moves to another
-     only when asked (a tab, the arrows, a sideways swipe, shift and the
-     wheel, a touch swipe; the page's own vertical scroll passes it by). It
-     bleeds into the page's margins, so a slide leaves off the sheet's edge,
-     not the column's. The track holds the panels side by side. The deck is
-     as tall as the slide showing: Deck.tsx sets how much of the view to cut
-     (--deck-cut), blending between two slides while it slides; before it
-     runs, the panels not marked current take no height, so the first paint
-     is the same. */
-  @media screen and (scripting: enabled) and (min-width: 768px) {
-    .deck {
-      overflow-anchor: none;
-    }
-
-    .showcase .index .nm {
-      color: var(--ink-2);
-    }
-
-    .showcase .index a[aria-selected="true"] .nm {
-      color: var(--ink);
-    }
-
-    /* The marked tab: an accent rule on the bar's lower edge, carried from
-       tab to tab in step with the slide. */
-    .deck-mark {
-      display: block;
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 0;
-      height: 2px;
-      background: var(--accent);
-      pointer-events: none;
-    }
-
-    /* Previous and next, in the bar's last cell. */
-    .deck-steps {
-      display: flex;
-      border-left: 1px solid var(--hair);
-    }
-
-    .deck-steps button {
-      font: inherit;
-      font-size: 18px;
-      line-height: 1;
-      color: var(--accent-ink);
-      background: none;
-      border: 0;
-      border-radius: 0;
-      padding: 0 16px;
-      cursor: pointer;
-    }
-
-    /* The arrows are drawn, not written: the buttons exist only with
-       JavaScript, and the page's text is the same with it off. */
-    .deck-steps .arrow.prev::before {
-      content: "\2190";
-    }
-
-    .deck-steps .arrow.next::before {
-      content: "\2192";
-    }
-
-    .deck-steps button + button {
-      border-left: 1px solid var(--hair);
-    }
-
-    .deck-steps button:hover:not(:disabled) {
-      background: var(--hair);
-    }
-
-    .deck-steps button:disabled {
-      color: var(--ink-3);
-      opacity: 0.4;
-      cursor: default;
-    }
-
-    /* Not scrollable by a gesture (overflow: hidden): a vertical gesture over
-       it scrolls the page. Deck.tsx moves it sideways (a tab, or a sideways
-       gesture it follows: snapping off meanwhile); the browser may too, to
-       show a focused link or a find-in-page match. A finger's vertical pan
-       stays the browser's. */
-    .deck-view {
-      overflow: hidden;
-      scroll-snap-type: x mandatory;
-      touch-action: pan-y;
-      margin-inline: calc(-1 * var(--margin));
-    }
-
-    .deck-view[data-following] {
-      scroll-snap-type: none;
-    }
-
-    /* Once Deck.tsx runs: as tall as the tallest slide, cut below the one
-       showing (--deck-cut), with what follows pulled up by as much. */
-    .deck[data-ready] .deck-view {
-      clip-path: inset(0 0 var(--deck-cut, 0px) 0);
-      margin-bottom: calc(-1 * var(--deck-cut, 0px));
-    }
-
-    .deck .deck-track {
-      display: flex;
-      align-items: flex-start;
-      column-gap: 0;
-    }
-
-    .deck .deck-panel {
-      display: block;
-      flex: 0 0 100%;
-      min-width: 0;
-      padding-inline: var(--margin);
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-
-    /* Until Deck.tsx sets the view's height: only the current slide counts.
-       (Not once it runs: a panel with no height stops the browser from
-       scrolling the deck to a find-in-page match in it.) */
-    .deck:not([data-ready]) .deck-panel:not([data-current]) {
-      height: 0;
-    }
-
-    .deck .deck-sheet {
-      display: block;
-      padding-top: 40px;
-    }
-
-    .deck .slide {
-      margin-top: 0;
     }
   }
 }

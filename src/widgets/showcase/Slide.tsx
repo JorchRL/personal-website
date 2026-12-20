@@ -1,10 +1,9 @@
-// One slide of the showcase, as the sheet prints it: the figure on the left
-// (a picture in a ruled frame; a work without one, its empty frame crossed
-// corner to corner with what to record; Now, its dated lines; the art, a strip
-// of paintings at their own shapes, each linked to its page), and on the
-// right the kind and number, the name, the facts line, a line or two of the
-// item's own description and the link to its page. Every slide has the same
-// frame, so the deck's height changes little from one to the next.
+// One item of the showcase: its row in the list (the number and kind, the
+// name, the facts line, a line or two of its own description) and its figure
+// with its links under it (a picture in a ruled frame; a work without one,
+// its empty frame crossed corner to corner with what to record; Now, its
+// dated lines; the art, a strip of paintings, each linked to its page). Every
+// figure has the same frame, so the list keeps its height from one to the next.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -12,43 +11,58 @@ import { Markdown } from "@/content/Markdown";
 import { TodoText } from "@/content/TodoText";
 import type { Slide as SlideData } from "./items";
 
-export function Slide({ slide, no }: { slide: SlideData; no: string }) {
+export function Item({ slide, no, row, current }: { slide: SlideData; no: string; row: number; current: boolean }) {
   return (
-    <article className="slide" id={slide.id} aria-labelledby={`h-${slide.id}`} data-kind={slide.kind}>
-      {slide.aliases.map((alias) => (
-        <span key={alias} id={alias} className="alias" aria-hidden="true" />
-      ))}
-      <Figure slide={slide} />
-      <div className="slide-text">
-        <p className="slide-kind label">
+    <li className="sc-item" id={slide.id} data-kind={slide.kind} data-current={current ? "" : undefined}>
+      <a className="sc-row" href={`#${slide.id}`} style={{ gridRow: row }} aria-current={current ? "true" : "false"}>
+        {/* Older addresses that open this item land on its row. */}
+        {slide.aliases.map((alias) => (
+          <span key={alias} id={alias} className="alias" aria-hidden="true" />
+        ))}
+        <span className="sc-no mono">
           <b>{no}</b> {slide.label}
-        </p>
-        <h3 className="slide-title" id={`h-${slide.id}`}>
+        </span>
+        <h3 className="sc-title" id={`h-${slide.id}`}>
           <TodoText text={slide.title} />
         </h3>
         {slide.facts.length > 0 && (
-          <p className="slide-facts mono">
+          <span className="sc-facts mono">
             {slide.facts.map((fact, i) => (
               <span key={i}>
                 {i > 0 && " · "}
                 <TodoText text={fact} />
               </span>
             ))}
-          </p>
+          </span>
         )}
-        {slide.note && <p className="slide-note">{slide.note}</p>}
+        {slide.note && <span className="sc-note">{slide.note}</span>}
         {slide.text && (
-          <p className="slide-lead">
+          <span className="sc-lead">
             <TodoText text={slide.text} />
-          </p>
+          </span>
         )}
-        {slide.href && (
-          <Link className="more" href={slide.href}>
-            Open<span className="sr-only"> {slide.title}</span>
-          </Link>
+      </a>
+      <div className="sc-fig">
+        <Figure slide={slide} />
+        {slide.links.length > 0 && (
+          <p className="sc-links">
+            {slide.links.map((link) =>
+              link.newTab ? (
+                <a key={link.href} className="more" href={link.href} target="_blank" rel="noopener">
+                  {link.label}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                <Link key={link.href} className="more" href={link.href}>
+                  {link.label}
+                  <span className="sr-only"> {slide.title}</span>
+                </Link>
+              ),
+            )}
+          </p>
         )}
       </div>
-    </article>
+    </li>
   );
 }
 

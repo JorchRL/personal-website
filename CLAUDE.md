@@ -3,9 +3,9 @@
 Jorge Romero's personal site. Its job: get him contacted about remote software
 engineering roles (ideally game development) and contract work. The home page is a
 document of numbered sections (each a widget); work, art, blog and about are one
-click away on any device. Under the first screen, 01 Showcase is a deck of slides, one at a
-time under a tab bar: a few of his best things (`content/showcase.ts`), moved sideways
-only when the visitor asks; 02 Contact follows.
+click away on any device. Under the first screen, 01 Showcase is a list
+of a few of his best things (`content/showcase.ts`), with the selected one's figure beside
+it; 02 Contact follows.
 
 ## Rules
 
@@ -79,7 +79,7 @@ src/ui/         Shared pieces: running head, title block, section heads, prose, 
 src/content/    Loaders: the only code that reads content/.
 src/seo/        Machine-readable forms: metadata, JSON-LD, RSS, llms.txt, markdown
                 twins, Open Graph images.
-src/widgets/    The home document: one folder per widget, the registry, the showcase deck.
+src/widgets/    The home document: one folder per widget, the registry, the showcase.
 src/art/        The art section's live parts: close-up viewer, enquiry, swatches.
 src/toys/       The toys: registry, released list, shared kit, one folder per toy.
 scripts/        check, todos, verify, art:prepare, cv:pdf and their helpers.
@@ -103,8 +103,8 @@ Open the one that matches the task before starting it.
 - `docs/guides/cv.md`: anything on /cv or `public/cv.pdf`, or a change to a work page's
   frontmatter, `site.ts` or `hire.ts` (they feed the CV).
 - `docs/guides/widgets.md`: adding or changing a block of the home document.
-- `docs/guides/showcase.md`: the home page's showcase deck: its slides, tabs, swipes,
-  height and checks.
+- `docs/guides/showcase.md`: the home page's showcase: its list, figures, links
+  and checks.
 - `docs/guides/toys.md`: releasing a toy, and how a toy sits in /toys.
 - `docs/guides/look.md`: colours, fonts, the grid, the shared classes, motion.
 - `docs/guides/measurement.md`: the contact events sent to Vercel Analytics.

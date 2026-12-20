@@ -18,26 +18,25 @@ describe("the showcase", () => {
 
   it("resolves every item, in order, each with its own address", () => {
     expect(slides.map((s) => s.id)).toEqual([
+      "work-watercolor-simulator",
       "work-whiz-study",
       "work-twinteraction",
       "work-the-lone-wander",
       "work-plain-engine",
-      "art",
     ]);
-    expect(slides.map((s) => s.tab)).toEqual([
-      "Whiz.Study",
-      "Twinteraction",
-      "The Lone Wander",
-      "Plain Engine",
-      "Watercolors",
+    expect(slides.map((s) => s.label)).toEqual(["Work", "Work", "Work", "Work", "Work"]);
+    // Under each figure: the work's own links (an app opens in a new tab), then its page.
+    expect(slides[0].links).toEqual([
+      { label: "Try it in a new tab", href: "/apps/watercolor", newTab: true },
+      { label: "Read the post", href: slides[0].href, newTab: false },
     ]);
-    expect(slides.map((s) => s.label)).toEqual(["Work", "Work", "Work", "Work", "Art"]);
+    expect(slides[1].links).toEqual([{ label: "Read more", href: "/work/whiz-study", newTab: false }]);
   });
 
   it("gives the old home sections' addresses to the first slide of their kind", () => {
     const owner = (alias: string) => slides.find((s) => s.aliases.includes(alias))?.id;
-    expect(owner("work")).toBe("work-whiz-study");
-    expect(owner("experience")).toBe("work-whiz-study");
+    expect(owner("work")).toBe("work-watercolor-simulator");
+    expect(owner("experience")).toBe("work-watercolor-simulator");
     expect(owner("writing")).toBeUndefined();
     const [, writing] = resolveShowcase([{ kind: "work", slug: "whiz-study" }, { kind: "post", slug: WEBGL }]);
     expect(writing.aliases).toEqual(["writing"]);
@@ -68,7 +67,7 @@ describe("the showcase", () => {
 
   it("shows the newest paintings on the art slide, each linked to its page, and links the slide to /art", () => {
     const art = getAllArt();
-    const slide = slides.find((s) => s.id === "art")!;
+    const [slide] = resolveShowcase([{ kind: "art", slugs: art.slice(0, 3).map((p) => p.slug) }]);
     expect(slide.title).toBe(gallery.name);
     expect(slide.text).toBe(gallery.lead);
     expect(slide.href).toBe("/art");

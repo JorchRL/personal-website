@@ -37,8 +37,15 @@ export type Slide = {
   text?: string;
   note?: string;
   href?: string;
+  /** The links under its figure: the work's own (an app opens in a new tab), then its page. */
+  links: SlideLink[];
   figure: SlideFigure;
 };
+
+export type SlideLink = { label: string; href: string; newTab: boolean };
+
+/** A link that leaves the site's pages (another site, or an app under /apps) opens in a new tab. */
+const opensNewTab = (href: string) => !href.startsWith("/") || href.startsWith("/apps/");
 
 const LABELS: Record<ShowcaseItem["kind"], string> = { now: "Now", work: "Work", post: "Writing", art: "Art" };
 
@@ -84,7 +91,7 @@ function resolve(item: ShowcaseItem, where: string): Omit<Slide, "aliases" | "no
     case "now": {
       const { dateline, body } = getNowParts();
       const month = dateline.replace(/\.$/, "");
-      return { id: "now", kind: "now", label, title: month, tab: "Now", facts: [], figure: { type: "now", body } };
+      return { id: "now", kind: "now", label, title: month, tab: "Now", facts: [], links: [], figure: { type: "now", body } };
     }
     case "work": {
       const work = getWork(item.slug);
@@ -111,6 +118,10 @@ function resolve(item: ShowcaseItem, where: string): Omit<Slide, "aliases" | "no
         facts: [work.role, work.period],
         text: lead(work.description),
         href: workHref(work),
+        links: [
+          ...(work.links ?? []).map((l) => ({ ...l, newTab: opensNewTab(l.href) })),
+          { label: work.essay ? "Read the post" : "Read more", href: workHref(work), newTab: false },
+        ],
         figure,
       };
     }
@@ -136,6 +147,7 @@ function resolve(item: ShowcaseItem, where: string): Omit<Slide, "aliases" | "no
         facts: [all.length === 1 ? "1 painting" : `${all.length} paintings`, span],
         text: gallery.lead,
         href: ART_PATH,
+        links: [{ label: "All paintings", href: ART_PATH, newTab: false }],
         figure: {
           type: "paintings",
           paintings: picked.map((p) => ({
@@ -161,6 +173,7 @@ function resolve(item: ShowcaseItem, where: string): Omit<Slide, "aliases" | "no
         facts: [isoDay(post.date), `${post.readingMinutes} min`],
         text: lead(post.description),
         href: postPath(post.slug),
+        links: [{ label: "Read the post", href: postPath(post.slug), newTab: false }],
         figure: post.cover
           ? // The frame crops every figure to one shape, so the size is only a hint.
             { type: "image", src: post.cover, width: 1600, height: 840, alt: "" }
