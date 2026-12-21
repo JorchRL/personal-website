@@ -9,6 +9,7 @@ import { getAllArt } from "@/content/art";
 import { getNowParts } from "@/content/pages";
 import { getPost } from "@/content/posts";
 import { getWork } from "@/content/work";
+import { sheetNo } from "@/ui/sections";
 import { lead, resolveShowcase } from "@/widgets/showcase/items";
 
 const WEBGL = "webgl-or-how-to-draw-a-single-point-the-hard-way";
@@ -81,7 +82,7 @@ describe("the showcase", () => {
         width: p.pixels.width,
         height: p.pixels.height,
         alt: p.alt,
-        no: `4.${i + 1}`,
+        no: `${Number(sheetNo("/art"))}.${i + 1}`,
         href: `/art/${p.slug}`,
       })),
     });
@@ -91,7 +92,7 @@ describe("the showcase", () => {
     const [chosen] = resolveShowcase([{ kind: "art", slugs: named.map((p) => p.slug) }]);
     if (chosen.figure.type !== "paintings") throw new Error("not the art slide");
     expect(chosen.figure.paintings.map((p) => p.href)).toEqual(named.map((p) => `/art/${p.slug}`));
-    expect(chosen.figure.paintings[0].no).toBe(`4.${art.indexOf(named[0]) + 1}`);
+    expect(chosen.figure.paintings[0].no).toBe(`${Number(sheetNo("/art"))}.${art.indexOf(named[0]) + 1}`);
   });
 
   it("fails on an item that names nothing, naming the item", () => {
