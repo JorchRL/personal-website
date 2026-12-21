@@ -31,4 +31,12 @@ export const apps: App[] = [
     description: "Steer a paper boat down today's painted river. Made for a phone.",
     stack: ["TypeScript", "three.js", "React Three Fiber"],
   },
+  {
+    slug: "paper-drift",
+    title: "Paper Drift",
+    kind: "Game",
+    status: "In progress",
+    description: "Drift a cardboard coupe around a circuit for points, and fire the flame kit. Made for a phone.",
+    stack: ["TypeScript", "three.js", "React Three Fiber"],
+  },
 ];
