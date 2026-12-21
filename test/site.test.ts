@@ -107,13 +107,13 @@ describe("sheet numbers", () => {
   });
 
   it.each([
-    ["locally and on a preview", {}, ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV"]],
+    ["locally and on a preview", {}, ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV", "07 Apps"]],
     [
       released.length ? "on a production deploy, a toy released" : "on a production deploy, no toy released: /toys hidden",
       { VERCEL_ENV: "production" },
       released.length
-        ? ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV"]
-        : ["01 Work", "02 Blog", "03 Art", "04 About", "05 CV"],
+        ? ["01 Work", "02 Blog", "03 Toys", "04 Art", "05 About", "06 CV", "07 Apps"]
+        : ["01 Work", "02 Blog", "03 Art", "04 About", "05 CV", "06 Apps"],
     ],
   ])("follow the order of the sheets shown, with no gap (%s)", (_, env, expected) => {
     expect(shownSheets(env).map((s) => `${s.no} ${s.label}`)).toEqual(expected);
