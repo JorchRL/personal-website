@@ -61,6 +61,8 @@ const nextConfig: NextConfig = {
         { source: "/apps/paper-boat", destination: "/apps/paper-boat/index.html" },
         // Paper Drift, a static build in public/apps/paper-drift/ (scripts/paper-drift-app.sh).
         { source: "/apps/paper-drift", destination: "/apps/paper-drift/index.html" },
+        // Paper Lantern, a static build in public/apps/paper-lantern/ (scripts/paper-lantern-app.sh).
+        { source: "/apps/paper-lantern", destination: "/apps/paper-lantern/index.html" },
         { source: "/blog/:slug.md", destination: "/md/blog/:slug" },
         { source: "/work/:slug.md", destination: "/md/work/:slug" },
         { source: "/art/:slug.md", destination: "/md/art/:slug" },
